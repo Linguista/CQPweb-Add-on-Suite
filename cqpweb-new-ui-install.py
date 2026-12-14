@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
-# VERSION 1.0.4
+# VERSION 1.1.0
 """
-cqpweb-new-ui-install.py: installs, upgrades or removes cqpweb-new-ui on a CQPweb 3.3.19 server.
+cqpweb-new-ui-install.py: installs, upgrades or removes cqpweb-new-ui on a CQPweb 3.3.19
+or 3.3.20 server.
 
 What it does, in order (each step prints one line per file or folder):
-  1. Checks that the CQPweb folder holds CQPweb 3.3.19 and that the files the package
-     replaces are CQPweb's own originals, or the files of this or an earlier version of this
-     package (previous-versions.sha256), for an upgrade.
-  2. Backs up every file it will replace into one archive in the backup folder.
+  1. Finds which CQPweb revision the CQPweb folder holds, by comparing every CQPweb file
+     with the checksums of each supported revision (core/<revision>/fingerprint.sha256),
+     and stops if it is not one the package was built for. Then checks that the files the
+     package replaces are CQPweb's own originals of that revision, or the files of this or
+     an earlier version of this package (previous-versions.sha256), for an upgrade.
+  2. Backs up every file it will replace into one archive in the backup folder; the archive
+     records the CQPweb revision, so --uninstall restores only originals of the revision
+     the server runs now.
   3. Copies the package's files into the CQPweb folder, with the owner and group of the
      CQPweb files already there.
   4. Creates the data folder (settings, fonts, user pages) owned by the web server's user,
@@ -39,8 +44,7 @@ import subprocess
 import sys
 import tarfile
 
-VERSION = '1.0.4'
-CQPWEB_VERSION = '3.3.19'
+VERSION = '1.1.0'
 PACKAGE = 'cqpweb-new-ui'
 DEFAULT_ROOT = '/var/www/html/cqpweb'
 DEFAULT_DATA = '/usr/local/share/cqpweb/cqpweb-new-ui'
@@ -87,15 +91,65 @@ def read_previous():
     return out
 
 
-def package_files():
-    """Every file of overlay/, as paths relative to the CQPweb root."""
-    base = os.path.join(HERE, 'overlay')
-    out = []
-    for d, dirs, files in os.walk(base):
-        dirs.sort()
-        for f in sorted(files):
-            out.append(os.path.relpath(os.path.join(d, f), base))
+def supported_revisions():
+    """{revision: CQPweb version} for every core/<revision>/ in the package."""
+    out = {}
+    base = os.path.join(HERE, 'core')
+    for rev in sorted(os.listdir(base)):
+        path = os.path.join(base, rev, 'REVISION')
+        if os.path.isfile(path):
+            with open(path, encoding='utf-8') as f:
+                r, v = f.read().strip().split('\t')
+            out[r] = v
     return out
+
+
+def revision_label(rev, revs):
+    return f'CQPweb {revs[rev]} ({rev})'
+
+
+def identify_revision(root, revs):
+    """The supported revision whose files match the CQPweb folder best.
+    Returns (revision or None, {revision: (matching, compared, differing paths)})."""
+    ver = cqpweb_version(root)
+    scores = {}
+    for rev in revs:
+        if revs[rev] != ver:
+            continue
+        print_ = read_sums(os.path.join(HERE, 'core', rev, 'fingerprint.sha256'))
+        changed = set(read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256')))
+        same, compared, differ = 0, 0, []
+        for rel, digest in print_.items():
+            if rel in changed:
+                continue
+            target = os.path.join(root, rel)
+            if not os.path.isfile(target):
+                continue
+            compared += 1
+            if sha256(target) == digest:
+                same += 1
+            else:
+                differ.append(rel)
+        scores[rev] = (same, compared, differ)
+    if not scores:
+        return None, scores
+    best = max(scores, key=lambda r: scores[r][0])
+    if [r for r in scores if scores[r][0] == scores[best][0]] != [best]:
+        return None, scores
+    return best, scores
+
+
+def package_files(rev):
+    """{path relative to the CQPweb root: path of the package's copy}, for one CQPweb revision:
+    every file of overlay/, plus the package's copies of CQPweb's own files for that revision."""
+    out = {}
+    for base in (os.path.join(HERE, 'overlay'), os.path.join(HERE, 'core', rev, 'files')):
+        for d, dirs, fs in os.walk(base):
+            dirs.sort()
+            for f in sorted(fs):
+                full = os.path.join(d, f)
+                out[os.path.relpath(full, base)] = full
+    return dict(sorted(out.items()))
 
 
 def detect_web_user(wanted):
@@ -130,6 +184,47 @@ def php_quote(s):
     return "'" + s.replace('\\', '\\\\').replace("'", "\\'") + "'"
 
 
+def find_revision(root, ver, revs, accept_differences):
+    """Say which supported CQPweb revision the folder holds, or stop."""
+    supported = ', '.join(revision_label(r, revs) for r in revs)
+    if ver not in revs.values():
+        sys.exit(f'This server has CQPweb {ver}. This package supports {supported}. Nothing was changed.')
+    rev, scores = identify_revision(root, revs)
+    for r, (same, compared, differ) in sorted(scores.items()):
+        say('COMPARE', f'{revision_label(r, revs)}: {same} of {compared} CQPweb files match')
+    if rev is None:
+        sys.exit(f'Could not tell which revision of CQPweb {ver} this folder holds. This package supports {supported}. '
+                 'Nothing was changed.')
+    same, compared, differ = scores[rev]
+    for rel in differ:
+        say('DIFFERS', rel)
+    if differ and not accept_differences:
+        sys.exit(f'{len(differ)} CQPweb file(s) (listed above) differ from {revision_label(rev, revs)}, the closest '
+                 f'revision this package supports ({supported}). Either they hold changes of your own, or the server '
+                 'runs another revision, and then installing would put files of the wrong revision in place. '
+                 'Nothing was changed. If they are your own changes, run again with --accept-modified.')
+    say('CQPWEB', f'{revision_label(rev, revs)} in {root}')
+    return rev
+
+
+def backup_revision(tar, manifest, revs):
+    """The CQPweb revision a backup was made on. Backups made before version 1.1.0 do not say:
+    the revision is then the one whose originals match the files in the backup."""
+    if manifest.get('cqpweb_revision'):
+        return manifest['cqpweb_revision']
+    digests = {}
+    for member in tar.getmembers():
+        if member.isfile() and member.name.startswith('files/'):
+            digests[member.name[len('files/'):]] = hashlib.sha256(tar.extractfile(member).read()).hexdigest()
+    best, best_n = None, 0
+    for rev in revs:
+        originals = read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256'))
+        n = sum(1 for rel in digests if originals.get(rel) == digests[rel])
+        if n > best_n:
+            best, best_n = rev, n
+    return best
+
+
 def install(a):
     root = os.path.realpath(a.cqpweb_root)
     dry = a.dry_run
@@ -139,13 +234,14 @@ def install(a):
     ver = cqpweb_version(root)
     if ver is None:
         sys.exit(f'{root} does not look like a CQPweb folder (no lib/environment.php with CQPWEB_VERSION).')
-    say('CQPWEB', f'{ver} in {root}')
-    if ver != CQPWEB_VERSION and not a.accept_modified:
-        sys.exit(f'This package is made for CQPweb {CQPWEB_VERSION}; this server has {ver}. Nothing was changed.')
+    revs = supported_revisions()
+    rev = find_revision(root, ver, revs, a.accept_modified)
+    label = revision_label(rev, revs)
 
-    originals = read_sums(os.path.join(HERE, 'core-originals.sha256'))
-    files = package_files()
-    ours = {rel: sha256(os.path.join(HERE, 'overlay', rel)) for rel in files}
+    originals = read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256'))
+    source = package_files(rev)
+    files = list(source)
+    ours = {rel: sha256(source[rel]) for rel in files}
     previous = read_previous()
 
     # 1. what is there now
@@ -170,16 +266,17 @@ def install(a):
     for rel in modified:
         say('MODIFIED', rel)
     if modified and not a.accept_modified:
-        sys.exit(f'{len(modified)} file(s) differ both from CQPweb {CQPWEB_VERSION} and from this package (listed above). '
+        sys.exit(f'{len(modified)} file(s) differ both from {label} and from this package (listed above). '
                  'They may hold changes of your own. Nothing was changed. To replace them anyway (they are backed up first), '
                  'run again with --accept-modified.')
     for rel in missing_originals(root, originals):
-        sys.exit(f'{rel} is missing from the CQPweb folder; this does not look like a complete CQPweb {CQPWEB_VERSION}.')
+        sys.exit(f'{rel} is missing from the CQPweb folder; this does not look like a complete {label}.')
 
     # 2. backup
     stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
     backup = os.path.join(a.backup_dir, f'{PACKAGE}-backup-{stamp}.tar.gz')
     manifest = {'package': PACKAGE, 'version': VERSION, 'cqpweb_root': root, 'date': stamp,
+                'cqpweb_revision': rev, 'cqpweb_version': revs[rev],
                 'replaced': replace + same, 'created': create}
     say('BACKUP', backup)
     if not dry:
@@ -206,7 +303,7 @@ def install(a):
         if not os.path.isdir(d):
             os.makedirs(d, mode=0o755, exist_ok=True)
             os.chown(d, ref.st_uid, ref.st_gid)
-        shutil.copyfile(os.path.join(HERE, 'overlay', rel), target)
+        shutil.copyfile(source[rel], target)
         os.chmod(target, 0o644)
         os.chown(target, ref.st_uid, ref.st_gid)
 
@@ -316,20 +413,38 @@ def uninstall(a):
     dry = a.dry_run
     if not dry and os.geteuid() != 0:
         sys.exit('Run this as root (sudo), or add --dry-run to only see what it would do.')
-    backup = a.backup
-    if not backup:
-        cands = sorted(f for f in os.listdir(a.backup_dir) if f.startswith(f'{PACKAGE}-backup-') and f.endswith('.tar.gz')) \
-            if os.path.isdir(a.backup_dir) else []
+    revs = supported_revisions()
+    ver = cqpweb_version(root)
+    if ver is None:
+        sys.exit(f'{root} does not look like a CQPweb folder (no lib/environment.php with CQPWEB_VERSION).')
+    rev = find_revision(root, ver, revs, True)
+    # only a backup made on the revision the server runs now holds the right originals;
+    # of those, the oldest holds CQPweb's own files, later ones may hold this package's
+    if a.backup:
+        cands = [os.path.abspath(a.backup)]
+    else:
+        cands = [os.path.join(a.backup_dir, f) for f in sorted(os.listdir(a.backup_dir))
+                 if f.startswith(f'{PACKAGE}-backup-') and f.endswith('.tar.gz')] if os.path.isdir(a.backup_dir) else []
         if not cands:
             sys.exit(f'No backup found in {a.backup_dir}. Give one with --backup.')
-        # the oldest backup holds CQPweb's originals; later ones may hold this package's own files
-        backup = os.path.join(a.backup_dir, cands[0])
+    backup = None
+    for cand in cands:
+        with tarfile.open(cand, 'r:gz') as tar:
+            manifest = json.load(tar.extractfile('manifest.json'))
+            made_on = backup_revision(tar, manifest, revs)
+        if os.path.realpath(manifest['cqpweb_root']) != root:
+            say('SKIP', f'{cand} (made for {manifest["cqpweb_root"]})')
+        elif made_on != rev:
+            say('SKIP', f'{cand} (made on ' + (revision_label(made_on, revs) if made_on in revs else 'another CQPweb revision') + ')')
+        else:
+            backup = cand
+            break
+    if backup is None:
+        sys.exit(f'No backup made on {revision_label(rev, revs)} for {root}. Nothing was changed.')
     say('BACKUP', backup)
     with tarfile.open(backup, 'r:gz') as tar:
         manifest = json.load(tar.extractfile('manifest.json'))
-        if os.path.realpath(manifest['cqpweb_root']) != root:
-            sys.exit(f'That backup was made for {manifest["cqpweb_root"]}, not {root}.')
-        ours = {rel: sha256(os.path.join(HERE, 'overlay', rel)) for rel in package_files()}
+        ours = {rel: sha256(path) for rel, path in package_files(rev).items()}
         previous = read_previous()
         restored = set()
         for member in tar.getmembers():
@@ -377,7 +492,7 @@ def uninstall(a):
 
 
 def main():
-    p = argparse.ArgumentParser(description='Install, upgrade or remove cqpweb-new-ui on a CQPweb 3.3.19 server.')
+    p = argparse.ArgumentParser(description='Install, upgrade or remove cqpweb-new-ui on a CQPweb 3.3.19 or 3.3.20 server.')
     p.add_argument('--version', action='version', version=f'%(prog)s {VERSION}')
     p.add_argument('--cqpweb-root', default=DEFAULT_ROOT, help=f'the CQPweb folder (default {DEFAULT_ROOT})')
     p.add_argument('--data-dir', default=DEFAULT_DATA, help=f'settings, uploads and history (default {DEFAULT_DATA})')
@@ -389,9 +504,11 @@ def main():
     p.add_argument('--web-user', help='the web server\'s user (default: found automatically)')
     p.add_argument('--backup-dir', default=DEFAULT_BACKUPS, help=f'where backups go (default {DEFAULT_BACKUPS})')
     p.add_argument('--accept-modified', action='store_true',
-                   help='replace files that differ from CQPweb\'s originals (they are backed up first)')
-    p.add_argument('--uninstall', action='store_true', help='put CQPweb\'s original files back from the first backup')
-    p.add_argument('--backup', help='with --uninstall: the backup to restore from (default: the oldest in the backup folder)')
+                   help='replace files that differ from CQPweb\'s originals (they are backed up first), and go on '
+                        'when other CQPweb files differ from the revision found')
+    p.add_argument('--uninstall', action='store_true',
+                   help='put CQPweb\'s original files back, from the oldest backup made on the CQPweb revision the server runs')
+    p.add_argument('--backup', help='with --uninstall: the backup to restore from (default: the oldest one made on that revision)')
     p.add_argument('--dry-run', action='store_true', help='show what would be done, change nothing')
     a = p.parse_args()
     if sys.platform != 'linux':

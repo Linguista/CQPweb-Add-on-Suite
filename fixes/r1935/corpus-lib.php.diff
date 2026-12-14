@@ -1,0 +1,16 @@
+--- a/lib/corpus-lib.php
++++ b/lib/corpus-lib.php
+@@ -633,10 +633,10 @@
+ /** No "new value" needed, the collate is updated based on case_sensitive and accent_sensitive. */
+ function update_corpus_word_collate(int $corpus_id) : void
+ {
+-	if (null === ($c_info = get_corpus_info($corpus_id)))
++	if (null === ($c_info = get_corpus_info_by_id($corpus_id)))
+ 		return;
+-	$word_collate = get_best_sql_collation($c_info->case_sensitive, $c_info->accent_sensitive);
+-	do_sql_query("update corpus_info set word_collate = '$word_collate'");
++	$word_collate = get_best_sql_collation((bool)$c_info->case_sensitive, (bool)$c_info->accent_sensitive);
++	do_sql_query("update corpus_info set word_collate = '$word_collate' where id = $corpus_id");
+ 	flush_corpus_info_caches();
+ }
+ 

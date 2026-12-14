@@ -1,0 +1,11 @@
+--- a/lib/usercorpus-lib.php
++++ b/lib/usercorpus-lib.php
+@@ -338,7 +338,7 @@
+ 	/* note that we use an illegal handle character ('-') and then randomness to assure uniqueness for the next few milliseconds! */
+ 
+ 	$word_collate = get_best_sql_collation(false, false);
+-	do_sql_query("insert into corpus_info (corpus, owner, cwb_external, visible, word_collage, ) 
++	do_sql_query("insert into corpus_info (corpus, owner, cwb_external, visible, word_collate) 
+ 						values 
+ 										('$tmp_name', '{$u_info->username}', 0, 0, '$word_collate')");
+ 

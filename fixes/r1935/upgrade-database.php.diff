@@ -1,0 +1,32 @@
+--- a/bin/upgrade-database.php
++++ b/bin/upgrade-database.php
+@@ -271,17 +271,23 @@
+ function upgrade_3_3_19()
+ {
+ 	/* this upgrade is a flailing attempt to fix the present mess of collate management. */
+-	do_sql_query("<<<END_SQL
+-			alter table `corpus_info`
++	do_sql_query("alter table `corpus_info`
+ 				add column `word_collate` varchar(64) CHARSET ascii COLLATE ascii_bin default NULL
+ 			after `case_sensitive`");
+ 	/* populate the column retroactively; the code to do this should not be needed except for right now. */ 
+ 	foreach(list_sql_values("select id from corpus_info") as $c_id)
+ 	{
+-		/* get the name of the word freqlist for this table */
+-		$freqlist_tbl = TABLE_BASENAME_FREQTABLE_CORPUS . '_' . int_to_base_36($c_id);
+-		/* get its main column collate */
+-		$word_collate = get_sql_object("show full columns from $freqlist_tbl where Field = \"item\" ")->Collation;
++		/* the word component of the corpus frequency table (component 00), if this corpus has one */
++		$freqlist_tbl = TABLE_BASENAME_FREQTABLE_CORPUS . '_' . int_to_base_36($c_id) . '_' . int_to_base_36(0, 2);
++		$word_collate = null;
++		if (sql_has_results("show tables like '" . str_replace('_', '\\_', $freqlist_tbl) . "'"))
++			$word_collate = get_sql_object("show full columns from `$freqlist_tbl` where Field = 'item'")->Collation ?? null;
++		/* no frequency table yet: use the collation that the corpus's case and accent settings call for */
++		if (empty($word_collate))
++		{
++			$c = get_sql_object("select case_sensitive, accent_sensitive from corpus_info where id = $c_id");
++			$word_collate = get_best_sql_collation((bool)$c->case_sensitive, (bool)$c->accent_sensitive);
++		}
+ 		/* store that to corpus_info */ 
+ 		do_sql_query("update `corpus_info` set `word_collate` = '$word_collate' where id = $c_id");
+ 	}

@@ -1,11 +1,11 @@
 <?php
 /*
  * cqpweb-new-ui, an addition to CQPweb 3.3: showing embedded pages inside the site design.
- * VERSION 1.0.4
+ * VERSION 1.1.0
  *
  * CQPweb's "embedded pages" (admin control panel > Manage embedded pages) are whole HTML
- * files, such as the CQP syntax tutorials and the corpus documentation. CQPweb 3.3.19
- * printed only the file's path. cp_render_embed() reads the file and returns:
+ * files, such as the CQP syntax tutorials and the corpus documentation. CQPweb 3.3.19 and 3.3.20
+ * print only the file's path. cp_render_embed() reads the file and returns:
  *   - the file's own <style> rules, limited to the embedded page (".cp-embed ..."),
  *   - the contents of its <body>, without <script> elements,
  * wrapped in <div class="cp-embed">. Colors from the old pages are adjusted for night

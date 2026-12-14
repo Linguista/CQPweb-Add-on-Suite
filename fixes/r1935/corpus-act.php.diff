@@ -1,0 +1,15 @@
+--- a/lib/corpus-act.php
++++ b/lib/corpus-act.php
+@@ -192,6 +192,12 @@
+ 			update_corpus_case_sensitive($Corpus->id, $newval);
+ 		}
+ 	}
++	/* a corpus installed while CQPweb did not store the collation has none: saving the setting stores it */
++	if (empty($Corpus->word_collate))
++	{
++		$changed_ft = true;
++		update_corpus_word_collate($Corpus->id);
++	}
+ 	
+ 	flush_corpus_info_caches();
+ 
