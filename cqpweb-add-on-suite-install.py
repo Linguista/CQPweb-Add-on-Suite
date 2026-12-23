@@ -584,6 +584,17 @@ def original_from_backups(backups, rel, digest):
     return None
 
 
+def svn_original(root, rel, digest, dry):
+    """CQPweb's original of rel from the Subversion working copy CQPweb is in (svn cat of the checked-out
+    revision), when it has CQPweb's checksum; None when CQPweb is not a working copy or svn is missing."""
+    if not os.path.isdir(os.path.join(root, '.svn')) or not shutil.which('svn'):
+        return None
+    r = subprocess.run(['svn', 'cat', '-r', 'BASE', os.path.join(root, rel)], capture_output=True)
+    if r.returncode != 0 or hashlib.sha256(r.stdout).hexdigest() != digest:
+        return None
+    return r.stdout
+
+
 def uninstall(a):
     root = os.path.realpath(a.cqpweb_root)
     dry = a.dry_run
@@ -623,15 +634,28 @@ def uninstall(a):
         ours = {rel: sha256(path) for rel, path in package_files(rev).items()}
         previous = read_previous()
         restored = set()
+        originals = read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256'))
         for member in tar.getmembers():
             if not member.name.startswith('files/') or not member.isfile():
                 continue
             rel = member.name[len('files/'):]
             restored.add(rel)
             target = os.path.join(root, rel)
-            say('RESTORE', rel)
+            data = tar.extractfile(member).read()
+            if rel in originals and hashlib.sha256(data).hexdigest() != originals[rel]:
+                # the backup holds another program's copy of a CQPweb file (one installed before this package,
+                # such as an earlier add-on): CQPweb's own file is put back instead, never that copy
+                own = original_from_backups(same_rev[1:], rel, originals[rel])
+                if own is None:
+                    own = svn_original(root, rel, originals[rel], dry)
+                if own is None:
+                    say('LEFT', f'{rel} (the backup holds a copy that is not CQPweb\'s, and CQPweb\'s own is in no backup and not in Subversion)')
+                    continue
+                say('RESTORE', f'{rel} (CQPweb\'s own; the backup held another program\'s copy)')
+                data = own
+            else:
+                say('RESTORE', rel)
             if not dry:
-                data = tar.extractfile(member).read()
                 st = os.stat(target) if os.path.exists(target) else os.stat(os.path.join(root, 'lib', 'environment.php'))
                 with open(target, 'wb') as f:
                     f.write(data)
@@ -639,7 +663,6 @@ def uninstall(a):
                 os.chmod(target, 0o644)
         # CQPweb's own files that a later version of the package replaced first: their originals are in a
         # later backup of this revision (checked against CQPweb's checksums); they are never removed
-        originals = read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256'))
         later = [rel for rel in ours if rel not in restored and rel not in manifest['created']]
         for rel in [rel for rel in later if rel in originals]:
             later.remove(rel)
