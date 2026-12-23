@@ -1,6 +1,6 @@
 # cqpweb-new-ui-install_README.md
 
-Documents `cqpweb-new-ui-install.py` 1.1.0.
+Documents `cqpweb-new-ui-install.py` 1.1.1.
 
 ## Purpose
 
@@ -60,12 +60,13 @@ One line per file or folder, the tag first:
 | `KEPT` | already there; not overwritten, owner and permissions unchanged (also shown for the site's own `local-hooks.php`) |
 | `CONFIG` | `local-config.php` written |
 | `BACKUP` | the backup archive |
+| `SAME` | while uninstalling: a CQPweb file that is already CQPweb's original |
 | `SKIP` | while uninstalling: a backup not used, because it was made on another CQPweb revision or for another CQPweb folder |
-| `RESTORE`, `REMOVE`, `LEFT` | while uninstalling: a file put back, a package file removed, a file left in place (a package file changed after installation, or the site's own `local-hooks.php`) |
+| `RESTORE`, `REMOVE`, `LEFT` | while uninstalling: a file put back, a package file removed, a file left in place (a package file changed after installation, the site's own `local-hooks.php`, or a CQPweb file whose original no backup holds) |
 
 ## Backups
 
-Each run writes `cqpweb-new-ui-backup-YYYYMMDD-HHMMSS.tar.gz` (permissions 600) with every file it replaces and a `manifest.json` listing the files it added and the CQPweb version and revision it was made on. `--uninstall` uses, by default, the oldest backup made on the revision the server runs now, since that one holds that revision's originals. Backups made by versions before 1.1.0 do not record the revision; for those, it is the revision whose originals the backed-up files match. The data folder is never removed.
+Each run writes `cqpweb-new-ui-backup-YYYYMMDD-HHMMSS.tar.gz` (permissions 600) with every file it replaces and a `manifest.json` listing the files it added and the CQPweb version and revision it was made on. `--uninstall` uses, by default, the oldest backup made on the revision the server runs now, since that one holds that revision's originals. For a backup that does not record the revision (made by an earlier version of the installer), it is the revision whose originals the backed-up files match. The data folder is never removed.
 
 ## Exit codes
 
@@ -77,6 +78,7 @@ Linux, Python 3, standard library only. It must run on the server where CQPweb i
 
 ## Changelog
 
+- 1.1.1: `--uninstall` no longer deletes a CQPweb file that a later version of the package replaced for the first time (it was taken for a file the package added): it is put back from the backup of the same revision that holds CQPweb's original, checked against CQPweb's checksum, or left in place (`LEFT`) if no backup holds it. Installing over an earlier version also puts back CQPweb's originals of files the package no longer changes.
 - 1.1.0: supports CQPweb 3.3.19 revisions 1918 and 1924 and 3.3.20 revision 1935: finds the server's revision by comparing every CQPweb file (`COMPARE`, `CQPWEB`, `DIFFERS` lines) and installs that revision's files from `core/<revision>/`; backups record the revision, and `--uninstall` uses only a backup made on the revision the server runs (`SKIP` lines). `core-originals.sha256` is replaced by `core/<revision>/originals.sha256`.
 - 1.0.4: recognizes the files of earlier versions (`previous-versions.sha256`), so an upgrade no longer needs `--accept-modified`; shows them as `UPDATE`; `--uninstall` also removes files added by later versions.
 - 1.0.3: shows the site's own `local-hooks.php` as kept, checks its syntax, and never removes it.

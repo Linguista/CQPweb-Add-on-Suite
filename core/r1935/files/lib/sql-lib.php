@@ -2656,13 +2656,6 @@ class SqlMb4Collation
 		
 		/* we know now that we are dealing with two that both use the UCA. */
 		
-		/* one that declares no language is better than one that declares one (language-specific UCA collations,
-		 * such as MariaDB's uca1400_croatian_*, keep is_unicode, so the check above does not separate them) */
-		if (empty($a->language) && !empty($b->language))
-			return 1;
-		if (!empty($a->language) && empty($b->language))
-			return -1;
-		
 		/* a more recent Unicode version is better than an older one (or one where the version is implicit, ==> 4.0.0) */
 		if ($a->unicode_version_sort > $b->unicode_version_sort)
 			return 1;

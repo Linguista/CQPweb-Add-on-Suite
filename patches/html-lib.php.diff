@@ -47,7 +47,7 @@
  		break;
  		
  	case 'cssfile' == $selected_type:
-@@ -910,7 +918,9 @@
+@@ -910,7 +918,10 @@
  	}
  SKIP_SKB:
  
@@ -55,10 +55,18 @@
 +	/* cqpweb-new-ui: the site's own footer text and the Help, news and Contact links */
 +	require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php');
 +	$cp_footer = cp_footer_html();
++	$cp_credit = cp_footer_credit($v, '2008-2023'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */
  
  	return <<<END_FOOTER_HTML
  	
-@@ -924,7 +934,7 @@
+@@ -918,13 +929,13 @@
+ 			<hr>
+ 			<table class="layout-frame fullwidth">
+ 				<tr>
+-					<td class="footbox algL" width="33%">CQPweb v$v &#169; 2008-2023</td>
++					<td class="footbox algL" width="33%">$cp_credit</td>
+ 					<td class="footbox algC" width="33%">$help_cell</td>
+ 					<td class="footbox algR" width="33%">$lognote</td>
  				</tr>
  			</table>
  		</footer>
@@ -67,7 +75,7 @@
  		<div id="templateForToolTip" class="floatingToolTip">
  			<table class="floatingToolTipFrame">
  				<tr>
-@@ -1110,8 +1120,9 @@
+@@ -1110,8 +1121,9 @@
  		<title><?= $this->title ?></title>
  		<meta charset="UTF-8">
  		
@@ -79,7 +87,7 @@
  		
  		<?php
  		/* jQuery can't be deferred safely. Must be loaded synchronously. For reason why see:
-@@ -1119,17 +1130,17 @@
+@@ -1119,17 +1131,17 @@
  		 *   https://github.com/jquery/jquery/issues/3271
  		 * but we can "defer" the rest, starting with "always", as above. */
  		foreach ($this->js_builtin as $js)
@@ -101,7 +109,14 @@
  
  		foreach($this->css_literals as $code)
  			echo "\n\n\t<style>\n$code\n\t</style>\n";
-@@ -1178,7 +1189,7 @@
+@@ -1172,13 +1184,13 @@
+ 			<hr>
+ 			<table class="layout-frame fullwidth">
+ 				<tr>
+-					<td class="footbox algL" width="33%">CQPweb v<?= CQPWEB_VERSION ?> &#169; 2008-2020</td>
++					<td class="footbox algL" width="33%"><?php require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php'); echo cp_footer_credit(CQPWEB_VERSION, '2008-2020'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */ ?></td>
+ 					<td class="footbox algC" width="33%"><?= $help_cell ?>	</td>
+ 					<td class="footbox algR" width="33%"><?= $lognote, "\n"; ?></td>
  				</tr>
  			</table>
  		</footer>
@@ -110,7 +125,7 @@
  		<div id="templateForToolTip" class="floatingToolTip">
  			<table class="floatingToolTipFrame">
  				<tr>
-@@ -1257,6 +1268,22 @@
+@@ -1257,6 +1269,22 @@
  	return RELATIVE_URL_BASE[$Config->run_location];
  }
  
@@ -133,7 +148,7 @@
  
  /** Prints the style element for the header. */
  function print_header_css_embed(string $colour_scheme) : string
-@@ -1265,6 +1292,7 @@
+@@ -1265,6 +1293,7 @@
  	global $User;
  	
  	$url_prefix = get_url_prefix();
@@ -141,7 +156,7 @@
  	
  	/* override the CSS url with accessibility style option if enabled;
  	 * isset() check necessary because in case of error this can be called before $User setup. */
-@@ -1288,7 +1316,7 @@
+@@ -1288,7 +1317,7 @@
  					--colour-tooltip-text   : black ;
  				}
  			</style>
@@ -150,7 +165,7 @@
  			<style>
  				/* add an override for table borders in monochrome : just one pixel, collapse on */
  				table,td,th {
-@@ -1306,13 +1334,17 @@
+@@ -1306,13 +1335,17 @@
  	{
  		$root = print_css_root_variables($colour_scheme);
  		/* for explanation of the following line: see doc on the config variable "colour_scheme_rainbow_override" */
@@ -170,7 +185,7 @@
  		
  		END_HTML_CSS;
  	}
-@@ -1385,28 +1417,36 @@
+@@ -1385,28 +1418,36 @@
  	
  	/* Extra CSS files, if supplied, add additional styles for whatever reason. They do not get overridden. */
  	foreach($extra_css as $extra)
@@ -213,7 +228,7 @@
  	if (isset($_SERVER['HTTP_USER_AGENT']) && preg_match("/\bTrident\b/", $_SERVER['HTTP_USER_AGENT']))
  		$hdr .= <<<END_OF_WARNING
  		
-@@ -1648,16 +1688,19 @@
+@@ -1648,16 +1689,19 @@
  	case RUN_LOCATION_ADM:
  		$execute_path = 'index.php?admF=execute&function=delete_system_message';
  		$after_path = urlencode("index.php?ui=systemMessages");
@@ -233,7 +248,7 @@
  		break;
  		
  	case RUN_LOCATION_USERCORPUS:
-@@ -1665,6 +1708,7 @@
+@@ -1665,6 +1709,7 @@
  		/* we are in a corpus */
  		$execute_path = 'execute.php?function=delete_system_message';
  		$after_path = urlencode(basename($_SERVER['SCRIPT_FILENAME']));
@@ -241,7 +256,7 @@
  		break;
  	}
  	
-@@ -1682,8 +1726,12 @@
+@@ -1682,8 +1727,12 @@
  		</tr>
  		
  		<?php
@@ -254,7 +269,7 @@
  			?>
  			
  			<tr>
-@@ -1695,10 +1743,12 @@
+@@ -1695,10 +1744,12 @@
  					echo <<<END_HTML
  					
  							<td rowspan="2" class="layout-fg hollow nowrap">
@@ -268,7 +283,7 @@
  									>[x]</a>
  							</td>
  					
-@@ -1710,7 +1760,10 @@
+@@ -1710,7 +1761,10 @@
  				<td class="layout-fg">
  					<?php
  					/* Sanitise, then add br's, then restore whitelisted links ... */

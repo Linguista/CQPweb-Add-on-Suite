@@ -1,6 +1,6 @@
 # cqpweb-new-ui-build-core_README.md
 
-Documents `cqpweb-new-ui-build-core.py` 1.1.0.
+Documents `cqpweb-new-ui-build-core.py` 1.1.1.
 
 ## Purpose
 
@@ -14,6 +14,8 @@ For the revision given, it writes `core/<revision>/` in the package:
 | `originals.sha256` | the checksums of CQPweb's originals of those files |
 | `fingerprint.sha256` | the checksums of every file of that CQPweb revision (except `lib/config.inc.php` and `lib/config.php`), which the installer uses to tell which revision a server runs |
 | `REVISION` | the revision and CQPweb's version number, separated by a tab |
+
+It also copies, unchanged, CQPweb's original of every file listed in `restored-files.txt` at the package root (shown as `ORIGINAL` lines): files an earlier version of the package replaced and this one no longer changes. Carrying the original makes the installer put it back over the earlier version's copy, and makes a backup keep it.
 
 It stops, changing nothing, if a diff does not apply cleanly or a file it changes is missing from the copy of CQPweb.
 
@@ -50,4 +52,5 @@ Python 3, standard library only, with the `patch` program on the PATH. Linux, ma
 
 ## Changelog
 
+- 1.1.1: copies the originals of the files in `restored-files.txt`.
 - 1.1.0: first version.

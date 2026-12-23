@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION 1.1.0
+# VERSION 1.1.1
 """
 cqpweb-new-ui-build-core.py: builds the package's copies of CQPweb's own files for one
 CQPweb Subversion revision, from a clean copy of that revision.
@@ -7,7 +7,10 @@ CQPweb Subversion revision, from a clean copy of that revision.
 For the revision given, it writes core/<revision>/ in the package:
   files/<path>       every CQPweb file the package changes: CQPweb's original, plus the
                      package's change (patches/<name>.diff), plus any fix of a CQPweb bug
-                     for this revision (fixes/<revision>/<name>.diff)
+                     for this revision (fixes/<revision>/<name>.diff); also CQPweb's
+                     unchanged original of every file in restored-files.txt (a file an
+                     earlier version of the package replaced and this one no longer
+                     changes), so that installing this version puts the original back
   originals.sha256   the checksums of CQPweb's originals of those files
   fingerprint.sha256 the checksums of every file of that CQPweb revision, which the
                      installer uses to tell which revision a server runs
@@ -26,7 +29,7 @@ import subprocess
 import sys
 import tempfile
 
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 PACKAGE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'.svn', '.git'}
 SKIP_FILES = {'lib/config.inc.php', 'lib/config.php'}
@@ -76,6 +79,15 @@ def apply(diff, target):
         sys.exit(f'{diff} does not apply to {target}:\n{r.stdout}{r.stderr}')
 
 
+def restored_files():
+    """The paths in restored-files.txt: files an earlier version replaced that this version leaves as CQPweb's."""
+    path = os.path.join(PACKAGE_ROOT, 'restored-files.txt')
+    if not os.path.isfile(path):
+        return []
+    with open(path, encoding='utf-8') as f:
+        return [line.strip() for line in f if line.strip() and not line.startswith('#')]
+
+
 def main():
     p = argparse.ArgumentParser(description='Build core/<revision>/ for one CQPweb revision.')
     p.add_argument('--version', action='version', version=f'%(prog)s {VERSION}')
@@ -98,6 +110,8 @@ def main():
             if name.endswith('.diff'):
                 diff = os.path.join(d, name)
                 changes.setdefault(diff_target(diff), []).append(diff)
+    for rel in restored_files():
+        changes.setdefault(rel, [])
 
     out = os.path.join(PACKAGE_ROOT, 'core', a.revision)
     print(f'CQPWEB   {ver} ({a.revision}) in {src}', flush=True)
@@ -116,7 +130,7 @@ def main():
             for diff in changes[rel]:
                 apply(diff, dest)
                 print(f'PATCHED  {os.path.relpath(diff, PACKAGE_ROOT)}', flush=True)
-            print(f'FILE     {rel}', flush=True)
+            print(f'FILE     {rel}' if changes[rel] else f'ORIGINAL {rel}', flush=True)
         files = all_files(src)
         with open(os.path.join(stage, 'originals.sha256'), 'w', encoding='utf-8', newline='\n') as f:
             f.write('\n'.join(originals) + '\n')

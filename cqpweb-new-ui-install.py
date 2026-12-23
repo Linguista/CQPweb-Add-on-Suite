@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# VERSION 1.1.0
+# VERSION 1.1.1
 """
 cqpweb-new-ui-install.py: installs, upgrades or removes cqpweb-new-ui on a CQPweb 3.3.19
 or 3.3.20 server.
@@ -44,7 +44,7 @@ import subprocess
 import sys
 import tarfile
 
-VERSION = '1.1.0'
+VERSION = '1.1.1'
 PACKAGE = 'cqpweb-new-ui'
 DEFAULT_ROOT = '/var/www/html/cqpweb'
 DEFAULT_DATA = '/usr/local/share/cqpweb/cqpweb-new-ui'
@@ -208,7 +208,7 @@ def find_revision(root, ver, revs, accept_differences):
 
 
 def backup_revision(tar, manifest, revs):
-    """The CQPweb revision a backup was made on. Backups made before version 1.1.0 do not say:
+    """The CQPweb revision a backup was made on. Backups that do not record it (made by versions that did not):
     the revision is then the one whose originals match the files in the backup."""
     if manifest.get('cqpweb_revision'):
         return manifest['cqpweb_revision']
@@ -408,6 +408,20 @@ def missing_originals(root, originals):
     return [rel for rel in originals if not os.path.exists(os.path.join(root, rel))]
 
 
+def original_from_backups(backups, rel, digest):
+    """CQPweb's original of rel from the first of these backups that holds it with CQPweb's checksum, or None."""
+    for path in backups:
+        with tarfile.open(path, 'r:gz') as tar:
+            try:
+                member = tar.getmember('files/' + rel)
+            except KeyError:
+                continue
+            data = tar.extractfile(member).read()
+            if hashlib.sha256(data).hexdigest() == digest:
+                return data
+    return None
+
+
 def uninstall(a):
     root = os.path.realpath(a.cqpweb_root)
     dry = a.dry_run
@@ -428,6 +442,7 @@ def uninstall(a):
         if not cands:
             sys.exit(f'No backup found in {a.backup_dir}. Give one with --backup.')
     backup = None
+    same_rev = []
     for cand in cands:
         with tarfile.open(cand, 'r:gz') as tar:
             manifest = json.load(tar.extractfile('manifest.json'))
@@ -437,8 +452,8 @@ def uninstall(a):
         elif made_on != rev:
             say('SKIP', f'{cand} (made on ' + (revision_label(made_on, revs) if made_on in revs else 'another CQPweb revision') + ')')
         else:
-            backup = cand
-            break
+            same_rev.append(cand)
+    backup = same_rev[0] if same_rev else None
     if backup is None:
         sys.exit(f'No backup made on {revision_label(rev, revs)} for {root}. Nothing was changed.')
     say('BACKUP', backup)
@@ -461,8 +476,29 @@ def uninstall(a):
                     f.write(data)
                 os.chown(target, st.st_uid, st.st_gid)
                 os.chmod(target, 0o644)
+        # CQPweb's own files that a later version of the package replaced first: their originals are in a
+        # later backup of this revision (checked against CQPweb's checksums); they are never removed
+        originals = read_sums(os.path.join(HERE, 'core', rev, 'originals.sha256'))
+        later = [rel for rel in ours if rel not in restored and rel not in manifest['created']]
+        for rel in [rel for rel in later if rel in originals]:
+            later.remove(rel)
+            target = os.path.join(root, rel)
+            if os.path.exists(target) and sha256(target) == originals[rel]:
+                say('SAME', rel)
+                continue
+            data = original_from_backups(same_rev[1:], rel, originals[rel])
+            if data is None:
+                say('LEFT', f'{rel} (CQPweb\'s own file; no backup holds its original)')
+                continue
+            say('RESTORE', rel)
+            if not dry:
+                st = os.stat(target) if os.path.exists(target) else os.stat(os.path.join(root, 'lib', 'environment.php'))
+                with open(target, 'wb') as f:
+                    f.write(data)
+                os.chown(target, st.st_uid, st.st_gid)
+                os.chmod(target, 0o644)
         # the files the first installation added, and those later versions added
-        added = list(manifest['created']) + [rel for rel in ours if rel not in restored and rel not in manifest['created']]
+        added = list(manifest['created']) + later
         for rel in added:
             target = os.path.join(root, rel)
             if not os.path.exists(target):

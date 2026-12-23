@@ -1,10 +1,11 @@
 --- a/lib/corpus-lib.php
 +++ b/lib/corpus-lib.php
-@@ -633,10 +633,10 @@
+@@ -633,10 +633,11 @@
  /** No "new value" needed, the collate is updated based on case_sensitive and accent_sensitive. */
  function update_corpus_word_collate(int $corpus_id) : void
  {
 -	if (null === ($c_info = get_corpus_info($corpus_id)))
++	/* cqpweb-new-ui fix: CQPweb looked the corpus up by name with its number, and updated every corpus (no where clause) */
 +	if (null === ($c_info = get_corpus_info_by_id($corpus_id)))
  		return;
 -	$word_collate = get_best_sql_collation($c_info->case_sensitive, $c_info->accent_sensitive);

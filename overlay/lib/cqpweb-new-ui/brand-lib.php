@@ -2,7 +2,7 @@
 /*
  * cqpweb-new-ui, an addition to CQPweb 3.3: personalization (site name, logo, icons, texts,
  * query defaults, public documentation pages) and the Help page links.
- * VERSION 1.1.0
+ * VERSION 1.1.1
  *
  * Settings live in CP_DATA_DIR/brand.json and CP_DATA_DIR/help.json; uploaded images in
  * CP_DATA_DIR/brand/ (served by cqpweb-new-ui-asset.php). Edited on the admin pages
@@ -14,6 +14,10 @@
  */
 
 require_once(__DIR__ . '/paths.php');
+
+/* this package's address and CQPweb's home page (its version is CP_VERSION, in paths.php), for the credit line of every page's footer */
+const CP_PACKAGE_URL     = 'https://github.com/Linguista/CQPweb-New-UI';
+const CP_CQPWEB_URL      = 'https://cwb.sourceforge.io/cqpweb.php';
 
 const CP_BRAND_FILE = CP_DATA_DIR . '/brand.json';
 const CP_HELP_FILE  = CP_DATA_DIR . '/help.json';
@@ -449,6 +453,17 @@ function cp_icon_links() : string
 }
 
 /** The text and links at the bottom of every page. */
+/**
+ * The credit line in the left cell of CQPweb's footer: "CQPweb v3.3.20 (c) 2008-2023", CQPweb linked to its
+ * home page, then " · CQPweb New UI v1.1.1" linked to this package's repository.
+ */
+function cp_footer_credit(string $cqpweb_version, string $years) : string
+{
+	return '<a class="copynote" href="' . CP_CQPWEB_URL . '">CQPweb</a> v' . escape_html($cqpweb_version) . ' &#169; ' . escape_html($years)
+		. ' <span aria-hidden="true">&middot;</span> '
+		. '<a class="copynote" href="' . CP_PACKAGE_URL . '">CQPweb New UI</a> v' . CP_VERSION;
+}
+
 function cp_footer_html() : string
 {
 	$b = cp_brand();

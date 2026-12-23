@@ -921,6 +921,7 @@ SKIP_SKB:
 	/* cqpweb-new-ui: the site's own footer text and the Help, news and Contact links */
 	require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php');
 	$cp_footer = cp_footer_html();
+	$cp_credit = cp_footer_credit($v, '2008-2023'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */
 
 	return <<<END_FOOTER_HTML
 	
@@ -928,7 +929,7 @@ SKIP_SKB:
 			<hr>
 			<table class="layout-frame fullwidth">
 				<tr>
-					<td class="footbox algL" width="33%">CQPweb v$v &#169; 2008-2023</td>
+					<td class="footbox algL" width="33%">$cp_credit</td>
 					<td class="footbox algC" width="33%">$help_cell</td>
 					<td class="footbox algR" width="33%">$lognote</td>
 				</tr>
@@ -1183,7 +1184,7 @@ class UiPageFramer
 			<hr>
 			<table class="layout-frame fullwidth">
 				<tr>
-					<td class="footbox algL" width="33%">CQPweb v<?= CQPWEB_VERSION ?> &#169; 2008-2020</td>
+					<td class="footbox algL" width="33%"><?php require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php'); echo cp_footer_credit(CQPWEB_VERSION, '2008-2020'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */ ?></td>
 					<td class="footbox algC" width="33%"><?= $help_cell ?>	</td>
 					<td class="footbox algR" width="33%"><?= $lognote, "\n"; ?></td>
 				</tr>

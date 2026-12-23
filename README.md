@@ -1,16 +1,16 @@
 # cqpweb-new-ui
 
-![version](https://img.shields.io/badge/version-1.1.0-1f6feb)
+![version](https://img.shields.io/badge/version-1.1.1-1f6feb)
 ![license](https://img.shields.io/badge/license-GPL--2.0-2ea44f)
-![for](https://img.shields.io/badge/for-CQPweb%203.3.19%20%7C%203.3.20-8250df)
+![for](https://img.shields.io/badge/for-CQPweb%203.3.19%20(r1918%2C%20r1924)%20%7C%203.3.20%20(r1935)-8250df)
 ![needs](https://img.shields.io/badge/needs-PHP%208%20%7C%20Python%203-8250df)
 ![works on](https://img.shields.io/badge/works%20on-desktop%20%7C%20phone-8250df)
 ![themes](https://img.shields.io/badge/themes-day%20%7C%20night-d29922)
 [![demo](https://img.shields.io/badge/demo-corpora.pro-1f6feb)](https://corpora.pro/)
 
-VERSION 1.1.0
+VERSION 1.1.1
 
-A modern interface, confirmation e-mail workaround, and a set of fixes and additions for [CQPweb](https://cwb.sourceforge.io/cqpweb.php) 3.3.19 and 3.3.20, the web interface of the IMS Open Corpus Workbench. It installs over an existing CQPweb with one command, keeps a backup of everything it replaces, and can be removed the same way, meaning you can try it risk-free. If you want to check it out in action, go to https://corpora.pro/
+A modern interface, confirmation e-mail workaround, and a set of fixes and additions for [CQPweb](https://cwb.sourceforge.io/cqpweb.php) 3.3.19 (r1918, r1924) and 3.3.20 (r1935), the web interface of the IMS Open Corpus Workbench. It installs over an existing CQPweb with one command, keeps a backup of everything it replaces, and can be removed the same way, meaning you can try it risk-free. If you want to check it out in action, go to https://corpora.pro/
 
 Author: Scott Sadowsky.
 
@@ -25,6 +25,7 @@ Author: Scott Sadowsky.
 - A new home page with one card per corpus, colored with that corpus's scheme, showing its size and linking to its search page and documentation.
 - Concordances: every second word can be highlighted with a background shade, a text color, or both (words and tags are highlighted together in a single box when tags are shown below the words). The default is set per corpus, and it can be changed with the control above the concordance.
 - A clearer concordance summary line: the query and frequency per million words are shown in bold, monospace type.
+- The credit line at the bottom of every page links "CQPweb" to CQPweb's home page and adds "CQPweb New UI" and this package's version, linked to this repository.
 
 ### Personalization (new admin page, under "Frontend interface")
 
@@ -68,7 +69,7 @@ The two tutorials also appear in every corpus menu under "Tutorials", and a box 
 
 ### Searching
 
-- A "Case-sensitive" box on every query form, in Simple query and in CQP syntax. Its starting state is the site's default; in addition, each browser remembers the visitor's own choice. In CQP syntax mode, a new operator, `%C` (with a capital "C"), placed after one value keeps just that value case-sensitive in case-insensitive mode.
+- A "Case-sensitive" box on every query form, in Simple query and in CQP syntax. Its starting state is the site's default; in addition, each browser remembers the visitor's own choice. In CQP syntax mode, a new operator, `%C` (with a capital "C"), placed after one value keeps just that value case-sensitive in case-insensitive mode. A value already marked `%c` is left as it is. A literal value (`%l`) is case-insensitive too: since CQP ignores `%c` on a literal value, it is sent to CQP as a regular expression that matches only that text. Several flag groups after one value (`"house"%c%C`) are joined into one, as CQP accepts only one.
 - The two simple query modes are merged into one "Simple query" entry, first in the list; the box decides the case.
 - Words typed with "CQP syntax" selected but without CQP's bracketed syntax (`house`, `my house`), which CQP would normally reject with an error message, are automqatically converted into CQP syntax queries (e.g. `[word="house"]`), and the user is advised about what happened and why.
 - "Match strategy" is grayed out, with an explanation, while "CQP syntax" is selected, as CQPweb ignores it there.
@@ -86,9 +87,10 @@ The two tutorials also appear in every corpus menu under "Tutorials", and a box 
 - **Edit user pages**: the HTML pages in the user pages folder (tutorials, documentation, etc.) can be created and edited from the admin control panel, with the previous versions kept.
 - Embedded pages are shown inside the site design.
 
-### Apparent fixes to CQPweb 3.3.19 and 3.3.20
+### Apparent fixes to CQPweb 3.3.19 (r1918, r1924) and 3.3.20 (r1935)
 _I say "apparent" because I'm not 100% sure that all of these issues were presrent in the CQPweb codebase; notwithstanding that, everything now works as described below._
 
+- **User corpora could not be built**: CQPweb's VRT corpus installer (`lib/plugins/builtin/CorpusInstaller/BasicVrtInstaller.php`) called `array_first_key()`, a function PHP does not have, so building a user corpus stopped with a fatal error. It now calls PHP's `array_key_first()`.
 - Browsers kept running old copies of CQPweb's scripts after an update (the "please wait" spinner asked for `undefinedcss/img/throbber.gif` and the query page stopped with "grab is not defined"). Every script and stylesheet is now asked for with a version tag.
 - The page framer (`UiPageFramer`) asked for `jquery.js` and `always.js` without their `jsc/` folder, and never printed its stylesheets.
 - When all database slots were busy, the database record just made was left behind, so the retry failed too.
@@ -98,7 +100,7 @@ _I say "apparent" because I'm not 100% sure that all of these issues were presre
 - Opening an account activation link while logged in to another account showed "Sorry, but that is not a valid menu option", although the account had been activated. The result is now shown as a message on the account page.
 - Every link to another site uses `https` (except the CWB mailing list archive, which keeps the `http` address it is published at).
 
-### Fixes to CQPweb 3.3.20
+### Fixes to CQPweb 3.3.20 (r1935)
 
 CQPweb 3.3.20 began storing each corpus's word collation (the rule the database uses to compare and sort words) in the corpus's settings. As released (revision 1935), that change does not work, and a site cannot be upgraded to it. On 3.3.20, the package fixes the following; nothing here changes how a working 3.3.20 site behaves.
 
@@ -106,29 +108,29 @@ CQPweb 3.3.20 began storing each corpus's word collation (the rule the database 
 - **Frequency lists could not be made for a new corpus.** A corpus indexed from its source files was installed with no collation, so setting up its metadata stopped at the frequency lists with "You have an error in your SQL syntax ... near 'NOT NULL'", and collocation and sorting tables could not be made either. New corpora now get the collation their (default) settings call for, as corpora loaded from existing CWB data already did.
 - **Changing a corpus's case or accent setting did nothing to its collation**, because the collation was looked up by the corpus's name using its number; once that was found, the new collation would have been written to every corpus on the site. Now only that corpus changes. Saving the setting also gives a corpus that has no collation (one installed on 3.3.20 before this fix) the one its settings call for.
 - **Creating a user corpus** sent the database a misspelled column name (`word_collage`) and a stray comma.
-- **On MariaDB 10.10 and later, every new corpus got a Croatian collation** (`uca1400_croatian_nopad_ai_ci`): since revision 1921, a language-specific collation tied with the general one when CQPweb chose the "best" collation. The general collation is chosen again. This also applies on 3.3.19 revision 1924. On a site set up before this fix, open **Admin control panel > System settings** and click **Update all preferred collations**; the table above the button then shows no language names. Corpora set up before that keep their collation until their case or accent setting is changed.
 
 ## Requirements
 
-- CQPweb 3.3.19 (Subversion revision 1918 or 1924) or CQPweb 3.3.20 (revision 1935). The installer compares every CQPweb file with these revisions to tell which one the server runs, and stops if it is another one. Revisions 1911 to 1920 of 3.3.19 contain the same files as 1918, so they are recognized as 1918.
+- CQPweb 3.3.19 (r1918 or r1924) or CQPweb 3.3.20 (r1935), with MySQL (CQPweb's database). The installer compares every CQPweb file with these revisions to tell which one the server runs, and stops if it is another one. Revisions 1911 to 1920 of 3.3.19 contain the same files as 1918, so they are recognized as 1918.
 - PHP 8 with the `intl` and `mbstring` extensions. The `gd` extension is optional: without it, the phone home-screen icons are not made from the uploaded browser icon.
 - Python 3 to run the installer.
 - Linux (CQPweb runs only on Unix-like systems).
 - To add fonts from the Appearance page, the server must be able to reach fonts.googleapis.com and fonts.gstatic.com.
 
-CQPweb 3.3.20 can be gotten from Subversion:
+CQPweb 3.3.20 (r1935) can be gotten from Subversion:
 
 ```bash
 svn checkout -r 1935 https://svn.code.sf.net/p/cwb/code/gui/cqpweb/trunk cqpweb
 ```
 
-Version 1.1.0 was tested on MariaDB 10.11, PHP 8.3 (its built-in web server) and CWB 3.5.0:
+Version 1.1.1 was tested on MySQL 8.0, PHP 8.3 (its built-in web server) and CWB 3.5.1 (r1895), with CQPweb's configuration in `lib/config.php`:
 
-- CQPweb 3.3.19 revision 1918: an upgrade from version 1.0.4 of this package, then removal;
-- the upgrade of that site from CQPweb 3.3.19 to 3.3.20 (revision 1935), following "Upgrading CQPweb from 3.3.19 to 3.3.20" below, then a new corpus on it, then removal (which put back 3.3.20's own files) and a new installation;
-- new installations of CQPweb 3.3.20 (revision 1935) and 3.3.19 revision 1924, with this package installed before any corpus.
+- CQPweb 3.3.19 (r1918) with version 1.0.3 of this package, then 1.0.4, two corpora and a `local-hooks.php`; removal with this version, which put back every one of CQPweb's files and kept `local-hooks.php`;
+- the upgrade of that site to CQPweb 3.3.20 (r1935), following "Upgrading CQPweb from 3.3.19 (r1918 or r1924) to 3.3.20 (r1935)" below, to "Upgrade complete!"; then a new corpus, and a change of one corpus's case and accent setting, which changed that corpus's collation and no other;
+- on CQPweb 3.3.20 (r1935): a new installation; an upgrade from version 1.1.0, then removal, after which every CQPweb file again matched r1935; a user corpus built from a VRT file (with CQPweb's own `BasicVrtInstaller.php`, the build stops with a fatal error);
+- case-insensitive and case-sensitive queries in CQP syntax with `%c`, `%C`, `%d`, `%l` and several flag groups, checked against CQP's own results.
 
-On each site, every page this package changes or adds was opened, as were queries in every query mode, concordances, distribution, collocations, frequency lists, sorting and the admin pages, with no PHP error or warning. Version 1.0.2 was tested on Apache 2.4 with ModSecurity and MySQL 8.0; 1.1.0 was not.
+On each site, every page this package changes or adds was opened, as were queries in every query mode, concordances, distribution, collocations, frequency lists and the admin pages, with no PHP error or warning. Version 1.0.2 was tested on Apache 2.4 with ModSecurity; 1.1.1 was not.
 
 ## Installation of CQPweb-New-UI
 
@@ -150,7 +152,7 @@ Run these commands on the server, as a user who can use `sudo`.
 
    `--cqpweb-root` tells the installer where CQPweb is installed. The commands here use `/var/www/html/cqpweb`, the most common location.
 
-   The dry run first names the CQPweb version and revision it found (a `CQPWEB` line). On an unmodified CQPweb, it lists 36 `NEW` lines, one `BACKUP` and the files it replaces as `REPLACE` lines (14 on 3.3.19 revision 1918, 15 on revision 1924, 20 on 3.3.20), and ends with `DRY RUN nothing was changed`. If the dry run worked, skip directly to 3. Otherwise, read the following:
+   The dry run first names the CQPweb version and revision it found (a `CQPWEB` line). On an unmodified CQPweb, it lists 36 `NEW` lines, one `BACKUP` and the files it replaces as `REPLACE` lines (16 on 3.3.19 (r1918), 16 on 3.3.19 (r1924), 21 on 3.3.20 (r1935)), and ends with `DRY RUN nothing was changed`. If the dry run worked, skip directly to 3. Otherwise, read the following:
 
    - If it says the folder "does not look like a CQPweb folder", CQPweb is installed somewhere else. This command lists the folders the web server publishes:
 
@@ -229,13 +231,13 @@ A site that needs code of its own on every page (for example, something its own 
 
 Run the new version's installer the same way. Files that are still CQPweb's originals, this version's own copies, or the copies of an earlier version of this package (their checksums are in `previous-versions.sha256`) are handled by themselves; files that differ from all of these are listed, and the installer stops until it is run again with `--accept-modified`. Every run makes a new backup, which records the CQPweb revision it was made on.
 
-### Upgrading CQPweb from 3.3.19 to 3.3.20
+### Upgrading CQPweb from 3.3.19 (r1918 or r1924) to 3.3.20 (r1935)
 
 CQPweb's own files must not be updated while this package's copies are in place: Subversion would mix the two. Remove the package, update CQPweb, put this package back, and only then upgrade the database, because the package fixes CQPweb 3.3.20's database upgrade script. Run these on the server, from the unpacked package (`~/CQPweb-New-UI-main`), with `/var/www/html/cqpweb` replaced by your CQPweb folder if it is elsewhere.
 
 1. Back up the server (a disk image or a snapshot, if your hosting company offers one), and make a dump of CQPweb's database.
 
-2. Switch CQPweb off: in CQPweb's configuration file (`lib/config.inc.php`), add the line `$cqpweb_switched_off = true;`.
+2. Switch CQPweb off: in CQPweb's configuration file (`lib/config.php`; a site set up before CQPweb 3.3 may still use the older name, `lib/config.inc.php`), add the line `$cqpweb_switched_off = true;`.
 
 3. Put CQPweb's own files back:
 
@@ -243,7 +245,7 @@ CQPweb's own files must not be updated while this package's copies are in place:
    sudo ./cqpweb-new-ui-install.py --cqpweb-root /var/www/html/cqpweb --uninstall
    ```
 
-4. Update CQPweb's code to 3.3.20, as the user that owns the CQPweb folder:
+4. Update CQPweb's code to 3.3.20 (r1935), as the user that owns the CQPweb folder:
 
    ```bash
    cd /var/www/html/cqpweb
@@ -268,9 +270,9 @@ CQPweb's own files must not be updated while this package's copies are in place:
 
    It ends with "Upgrade complete!".
 
-7. Remove the `$cqpweb_switched_off` line from `lib/config.inc.php`.
+7. Remove the `$cqpweb_switched_off` line from `lib/config.php` (or `lib/config.inc.php`).
 
-`--uninstall` always uses a backup made on the CQPweb revision the server runs now, so after this upgrade it puts back 3.3.20's own files, never 3.3.19's.
+`--uninstall` always uses a backup made on the CQPweb revision the server runs now, so after this upgrade it puts back the own files of 3.3.20 (r1935), never those of 3.3.19.
 
 ## Removing
 
@@ -285,11 +287,11 @@ This puts back CQPweb's original files from the oldest backup the installer made
 
 ## Files changed in CQPweb
 
-14 CQPweb files are replaced on 3.3.19 revision 1918, 15 on revision 1924 and 20 on 3.3.20. Each of this package's changes is marked `cqpweb-new-ui` in the code; the differences are in `patches/` (the package's changes, the same for every revision) and `fixes/<revision>/` (the fixes to CQPweb bugs of that revision). `core/<revision>/files/` holds the finished files for each revision, `core/<revision>/originals.sha256` the checksums of CQPweb's originals, and `core/<revision>/fingerprint.sha256` the checksums of every file of that revision, which the installer uses to tell which revision a server runs. `maintainer/cqpweb-new-ui-build-core.py` builds `core/<revision>/` from a copy of a CQPweb revision.
+16 CQPweb files are replaced on 3.3.19 (r1918), 16 on 3.3.19 (r1924) and 21 on 3.3.20 (r1935). Each of this package's changes is marked `cqpweb-new-ui` in the code; the differences are in `patches/` (the package's changes, the same for every revision) and `fixes/<revision>/` (the fixes to CQPweb bugs of that revision), each marked `cqpweb-new-ui fix`. `restored-files.txt` lists files an earlier version of the package changed and this one no longer does; the package carries CQPweb's unchanged original of each, so installing this version puts the original back. `core/<revision>/files/` holds the finished files for each revision, `core/<revision>/originals.sha256` the checksums of CQPweb's originals, and `core/<revision>/fingerprint.sha256` the checksums of every file of that revision, which the installer uses to tell which revision a server runs. `maintainer/cqpweb-new-ui-build-core.py` builds `core/<revision>/` from a copy of a CQPweb revision.
 
 | File | Change |
 |---|---|
-| `lib/html-lib.php` | Skin, fonts and icons in every page's head; top bar; version tags on scripts and stylesheets; page framer fixes; site footer; news link in the menus; editing and deleting system messages |
+| `lib/html-lib.php` | Skin, fonts and icons in every page's head; top bar; the footer's credit line; version tags on scripts and stylesheets; page framer fixes; site footer; news link in the menus; editing and deleting system messages |
 | `lib/main-home-ui.php` | The new home page |
 | `lib/admin-home-ui.php` | The new admin pages and menu entries |
 | `lib/general-lib.php` | Sending e-mail through the SMTP server, when switched on |
@@ -301,14 +303,15 @@ This puts back CQPweb's original files from the oldest backup the installer made
 | `lib/query-home-ui.php` | "Tutorials" in the corpus menu |
 | `lib/useracct-act.php` | The password rule; the message after signing up; account activation while logged in |
 | `lib/useracct-forms.php` | Sign-up notice, password rule text, doubled label |
-| `lib/info-forms.php` | Embedded pages shown in full; https links |
+| `lib/info-forms.php` | Embedded pages shown in full; https links; the database named as MySQL |
 | `jsc/useracct-create.js` | The sign-up form's password check works (it used an undefined variable) |
-| `lib/sql-lib.php` | 3.3.19 revision 1924 and 3.3.20 only: the general collation is preferred to language-specific ones |
-| `bin/upgrade-database.php` | 3.3.20 only: the 3.3.19 to 3.3.20 database upgrade works |
-| `lib/admin-install-lib.php` | 3.3.20 only: a corpus indexed from its source files gets its collation |
-| `lib/corpus-lib.php` | 3.3.20 only: changing a corpus's case or accent setting updates that corpus's collation, and only that corpus's |
-| `lib/corpus-act.php` | 3.3.20 only: saving the case and accent setting gives a corpus without a collation its collation |
-| `lib/usercorpus-lib.php` | 3.3.20 only: creating a user corpus works |
+| `lib/sql-lib.php` | Unchanged: CQPweb's original, put back over the copy of version 1.1.0 |
+| `lib/plugins/builtin/CorpusInstaller/BasicVrtInstaller.php` | Building a user corpus works (it called a function PHP does not have) |
+| `bin/upgrade-database.php` | 3.3.20 (r1935) only: the 3.3.19 to 3.3.20 database upgrade works |
+| `lib/admin-install-lib.php` | 3.3.20 (r1935) only: a corpus indexed from its source files gets its collation |
+| `lib/corpus-lib.php` | 3.3.20 (r1935) only: changing a corpus's case or accent setting updates that corpus's collation, and only that corpus's |
+| `lib/corpus-act.php` | 3.3.20 (r1935) only: saving the case and accent setting gives a corpus without a collation its collation |
+| `lib/usercorpus-lib.php` | 3.3.20 (r1935) only: creating a user corpus works |
 
 The other files are new: `lib/cqpweb-new-ui/`, `css/cqpweb-new-ui/`, `adm/cqpweb-new-ui-act.php`, and the public pages `help-center.php`, `news.php`, `page.php`, `documentation.php` and `cqpweb-new-ui-asset.php`.
 
@@ -320,7 +323,8 @@ The other files are new: `lib/cqpweb-new-ui/`, `css/cqpweb-new-ui/`, `adm/cqpweb
 
 ## Changelog
 
-- 1.1.0: works with CQPweb 3.3.20 (revision 1935) and 3.3.19 revision 1924, as well as revision 1918. The package carries its copies of CQPweb's files for each revision, and the installer finds which revision a server runs by comparing every CQPweb file, so it never puts files of another revision in place. Backups record the revision, and `--uninstall` uses only a backup made on the revision the server runs. Fixes to CQPweb 3.3.20: the database upgrade from 3.3.19, frequency lists for new corpora, changing a corpus's collation, creating user corpora, and (also on revision 1924) the Croatian collation chosen on MariaDB 10.10 and later. A section explains how to upgrade CQPweb from 3.3.19 to 3.3.20 with this package installed.
+- 1.1.1: the credit line at the bottom of every page links CQPweb to its home page and names this package and its version, linked to this repository. The Case-sensitive box now also folds literal (`%l`) values, and several flag groups after one value no longer reach CQP as a syntax error. Fixed in CQPweb's VRT installer (all supported revisions): building a user corpus stopped at a call to `array_first_key()`, which PHP does not have. The README's upgrade steps name CQPweb's configuration file correctly (`lib/config.php`). Removing the package no longer deletes a CQPweb file that a later version of the package replaced for the first time: it is put back from the backup that holds CQPweb's original. Version 1.1.0's change to how CQPweb chooses a collation (`lib/sql-lib.php`) is removed, and installing this version puts back CQPweb's original of that file. Each fix to CQPweb is marked `cqpweb-new-ui fix`, and CQPweb's versions are written with their revisions, such as 3.3.20 (r1935).
+- 1.1.0: works with CQPweb 3.3.20 (revision 1935) and 3.3.19 revision 1924, as well as revision 1918. The package carries its copies of CQPweb's files for each revision, and the installer finds which revision a server runs by comparing every CQPweb file, so it never puts files of another revision in place. Backups record the revision, and `--uninstall` uses only a backup made on the revision the server runs. Fixes to CQPweb 3.3.20: the database upgrade from 3.3.19, frequency lists for new corpora, changing a corpus's collation, and creating user corpora. A section explains how to upgrade CQPweb from 3.3.19 to 3.3.20 with this package installed.
 - 1.0.4: upgrading from an earlier version no longer needs `--accept-modified`: the installer recognizes the files of every earlier version, and `--uninstall` also removes files added by later versions. After signing up, the page says that the account must be activated with the link in the e-mail just sent; opening an activation link while logged in shows the result instead of "Sorry, but that is not a valid menu option".
 - 1.0.3: a site's own code can be kept in `lib/cqpweb-new-ui/local-hooks.php`, run on every page and never touched by the installer.
 - 1.0.2: tested on a CQPweb 3.3.19 server with MySQL 8.0, Apache 2.4 and ModSecurity with the OWASP Core Rule Set. Fixed: saving the Help page's links with an entry missing from the request hid that entry; CQPweb's sign-up password check script (`jsc/useracct-create.js`) is now patched, so it no longer stops with an error; the links at the bottom of every page are centered (CQPweb gave them the width of its side menu); web-address fields are styled like the other fields; the test-message box no longer suggests the stand-in address CQPweb's setup script gives superusers; the installer is run with `python3`, since a download from GitHub does not keep its permission to run.

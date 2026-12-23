@@ -1,0 +1,4 @@
+# Files that an earlier version of cqpweb-new-ui replaced and that this version no longer changes.
+# The package carries CQPweb's unchanged original of each (core/<revision>/files/), so that installing
+# this version over an earlier one puts the original back, and removing the package keeps it.
+lib/sql-lib.php

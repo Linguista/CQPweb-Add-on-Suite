@@ -192,7 +192,7 @@ case 'updateWordCollate':
 			update_corpus_case_sensitive($Corpus->id, $newval);
 		}
 	}
-	/* a corpus installed while CQPweb did not store the collation has none: saving the setting stores it */
+	/* cqpweb-new-ui fix: a corpus installed while CQPweb did not store the collation has none: saving the setting stores it */
 	if (empty($Corpus->word_collate))
 	{
 		$changed_ft = true;

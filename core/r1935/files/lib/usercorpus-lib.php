@@ -338,6 +338,7 @@ function install_user_corpus(?int $user_id, array $install_info, string &$error_
 	/* note that we use an illegal handle character ('-') and then randomness to assure uniqueness for the next few milliseconds! */
 
 	$word_collate = get_best_sql_collation(false, false);
+	/* cqpweb-new-ui fix: CQPweb wrote word_collage and a stray comma */
 	do_sql_query("insert into corpus_info (corpus, owner, cwb_external, visible, word_collate) 
 						values 
 										('$tmp_name', '{$u_info->username}', 0, 0, '$word_collate')");

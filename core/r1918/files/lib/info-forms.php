@@ -120,7 +120,7 @@ function do_ui_credits()
 					</li>
 					<li>
 						Other functions (collocations, corpus management etc.) are powered by
-						<a class="link"  href="https://www.mysql.com/">MySQL</a> or <a class="link" href="https://mariadb.org/">MariaDB</a> databases.
+						<a class="link"  href="https://www.mysql.com/">MySQL</a> databases.
 					</li>
 					<li>
 						The web-scripts are written in <a class="link" href="https://www.php.net/">PHP</a>.

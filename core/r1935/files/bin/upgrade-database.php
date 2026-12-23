@@ -271,6 +271,7 @@ primary key (`worker_pid`)
 function upgrade_3_3_19()
 {
 	/* this upgrade is a flailing attempt to fix the present mess of collate management. */
+	/* cqpweb-new-ui fix: CQPweb sent a stray "<<<END_SQL" and read the collation from a table name that does not exist */
 	do_sql_query("alter table `corpus_info`
 				add column `word_collate` varchar(64) CHARSET ascii COLLATE ascii_bin default NULL
 			after `case_sensitive`");

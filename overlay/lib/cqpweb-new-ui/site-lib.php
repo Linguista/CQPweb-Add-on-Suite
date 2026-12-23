@@ -1,7 +1,7 @@
 <?php
 /*
  * cqpweb-new-ui, an addition to CQPweb 3.3: site rules.
- * VERSION 1.1.0
+ * VERSION 1.1.1
  *
  *  - maintenance mode: while it is on, only superusers can use CQPweb; everyone else
  *    sees a maintenance page (the log-in page stays open, so a superuser can log in);
@@ -352,6 +352,7 @@ function cp_cqp_fold_case(string $q, bool $fold) : string
 			continue;
 		}
 		/* a quoted string: copy it whole, honoring backslash escapes */
+		$i_open = $i;
 		$j = $i + 1;
 		while ($j < $n && $q[$j] !== $ch)
 			$j += ('\\' === $q[$j]) ? 2 : 1;
@@ -363,19 +364,43 @@ function cp_cqp_fold_case(string $q, bool $fold) : string
 		}
 		$out .= substr($q, $i, $j - $i + 1);
 		$i = $j + 1;
-		/* its flags, if any */
+		/* its flags, if any: every group is read, so "x"%c%C reaches CQP as one group (CQP rejects two) */
 		$flags = '';
-		if ($i < $n && '%' === $q[$i] && preg_match('/\G%([A-Za-z]+)/', $q, $m, 0, $i))
+		while ($i < $n && '%' === $q[$i] && preg_match('/\G%([A-Za-z]+)/', $q, $m, 0, $i))
 		{
-			$flags = $m[1];
+			$flags .= $m[1];
 			$i += strlen($m[0]);
 		}
 		$keep_case = false !== strpos($flags, 'C');
-		$flags = str_replace('C', '', $flags);
+		$flags = count_chars(str_replace('C', '', $flags), 3);
 		if ($fold && !$keep_case && false === strpos($flags, 'c'))
+		{
+			/* CQP ignores %c on a literal (%l) string, so the string is made a regular expression that
+			 * matches only itself (its special characters escaped), which %c can then fold */
+			if (false !== strpos($flags, 'l'))
+			{
+				$out = substr($out, 0, -($j - $i_open + 1)) . cp_cqp_literal_to_regex(substr($q, $i_open, $j - $i_open + 1));
+				$flags = str_replace('l', '', $flags);
+			}
 			$flags .= 'c';
+		}
 		if ('' !== $flags)
 			$out .= '%' . $flags;
 	}
 	return $out;
+}
+
+/**
+ * A quoted CQP string meant literally (%l), as a quoted regular expression that matches only that text:
+ * every regular-expression special character, the backslash included, is escaped with a backslash, and so is
+ * the quote character, which can then stand inside the string.
+ */
+function cp_cqp_literal_to_regex(string $quoted) : string
+{
+	$qc = $quoted[0];
+	$body = substr($quoted, 1, -1);
+	/* in a %l string CQP takes every character as itself, a backslash too */
+	$body = preg_replace('/([.\\\\+*?\[\]^$(){}|\-])/u', '\\\\$1', $body);
+	$body = str_replace($qc, '\\' . $qc, $body);
+	return $qc . $body . $qc;
 }
