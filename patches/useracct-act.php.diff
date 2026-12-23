@@ -13,8 +13,8 @@
  		exiterror("Your password cannot be an empty string!");
  	if ( ($l = utf8_strlen($password)) < $Config->password_minimum_length )
  		exiterror("Your password is too short! It needs to be " . ($Config->password_minimum_length - $l) . " characters longer.");
-+	/* cqpweb-new-ui: password rule */
-+	require_once('../lib/cqpweb-new-ui/site-lib.php');
++	/* cqpweb-add-on-suite: password rule */
++	require_once('../lib/cqpweb-add-on-suite/site-lib.php');
 +	if ('' !== ($cp_err = cp_password_rule_error($password)))
 +		exiterror($cp_err);
  	if ($password == $new_username)
@@ -25,7 +25,7 @@
  		$next_location = "index.php?ui=showMessage&message=" . urlencode("User account '$new_username' has been created.");
  	else
 -		$next_location = "index.php?extraMsg=" . urlencode("User account '$new_username' has been created.");
-+		/* cqpweb-new-ui: say that the account must be activated from the e-mail before it can be used */
++		/* cqpweb-add-on-suite: say that the account must be activated from the e-mail before it can be used */
 +		$next_location = "index.php?extraMsg=" . urlencode('yes' == $verify_type
 +			? "Your account '$new_username' has been created, but it cannot be used yet. "
 +				. "An e-mail has been sent to $email with a link that activates it. "
@@ -38,8 +38,8 @@
  	/* Bad password checks */
  	if (empty($_GET['newPassword']))
  		exiterror("The password cannot be an empty string!");
-+	/* cqpweb-new-ui: password rule */
-+	require_once('../lib/cqpweb-new-ui/site-lib.php');
++	/* cqpweb-add-on-suite: password rule */
++	require_once('../lib/cqpweb-add-on-suite/site-lib.php');
 +	if ('' !== ($cp_err = cp_password_rule_error((string)$_GET['newPassword'])))
 +		exiterror($cp_err);
  	if ($_GET['newPassword'] == $_GET['userForPasswordReset'])
@@ -49,7 +49,7 @@
  }
  
  
-+/* cqpweb-new-ui: CQPweb shows its account-activation screens only to visitors who are not logged in. Someone who
++/* cqpweb-add-on-suite: CQPweb shows its account-activation screens only to visitors who are not logged in. Someone who
 + * is logged in when they open an activation link (an administrator trying out a new account, for example) got
 + * "Sorry, but that is not a valid menu option" instead, although the account had been activated. They now get the
 + * result as a message on their own account page. */

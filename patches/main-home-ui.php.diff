@@ -4,8 +4,8 @@
  
  cqpweb_startup_environment(CQPWEB_STARTUP_DONT_CONNECT_CQP, RUN_LOCATION_MAINHOME);
  
-+/* cqpweb-new-ui: the home page is drawn by lib/cqpweb-new-ui/home-ui.php; the original code below is not reached. */
-+require_once('../lib/cqpweb-new-ui/home-ui.php');
++/* cqpweb-add-on-suite: the home page is drawn by lib/cqpweb-add-on-suite/home-ui.php; the original code below is not reached. */
++require_once('../lib/cqpweb-add-on-suite/home-ui.php');
 +cp_home_page();
 +cqpweb_shutdown_environment();
 +exit;

@@ -310,7 +310,7 @@ function do_usr_ui_create() : void
 			<tr>
 				<th class="layout-strong" colspan="2">Create an account</th>
 			</tr>
-			<?php require_once('../lib/cqpweb-new-ui/site-lib.php'); echo cp_signup_notice_row(); /* cqpweb-new-ui */ ?>
+			<?php require_once('../lib/cqpweb-add-on-suite/site-lib.php'); echo cp_signup_notice_row(); /* cqpweb-add-on-suite */ ?>
 			<tr>
 				<td class="layout-bg" colspan="2">
 					<p>
@@ -319,7 +319,7 @@ function do_usr_ui_create() : void
 						You <strong>can</strong> use your email address as your username if you want to (but you don't have to).
 					</p>
 					<p>
-						<?= escape_html(cp_password_rule_text()) /* cqpweb-new-ui */ ?> 
+						<?= escape_html(cp_password_rule_text()) /* cqpweb-add-on-suite */ ?> 
 						The length limit is <?= NONHANDLE_MAX_STRING ?> characters.
 					</p>
 				</td>
@@ -507,7 +507,7 @@ function do_usr_ui_create() : void
 				</td>
 			</tr>
 			<tr>
-				<td class="layout-fg"><!-- cqpweb-new-ui: the label was printed twice -->
+				<td class="layout-fg"><!-- cqpweb-add-on-suite: the label was printed twice -->
 					<label for="country">Please enter your location (select a country or territory):</label>
 				</td>
 				<td class="layout-fg">

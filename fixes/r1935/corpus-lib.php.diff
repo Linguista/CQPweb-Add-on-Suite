@@ -5,7 +5,7 @@
  function update_corpus_word_collate(int $corpus_id) : void
  {
 -	if (null === ($c_info = get_corpus_info($corpus_id)))
-+	/* cqpweb-new-ui fix: CQPweb looked the corpus up by name with its number, and updated every corpus (no where clause) */
++	/* cqpweb-add-on-suite fix: CQPweb looked the corpus up by name with its number, and updated every corpus (no where clause) */
 +	if (null === ($c_info = get_corpus_info_by_id($corpus_id)))
  		return;
 -	$word_collate = get_best_sql_collation($c_info->case_sensitive, $c_info->accent_sensitive);

@@ -49,7 +49,7 @@ function do_ui_embed_page()
 			<th class="layout-strong"><?= escape_html($embed->title); ?></th>
 		</tr>
 		<tr>
-			<td class="layout-fg"><?php require_once('../lib/cqpweb-new-ui/embed-lib.php'); echo cp_render_embed($embed->file_path); /* cqpweb-new-ui */ ?></td>
+			<td class="layout-fg"><?php require_once('../lib/cqpweb-add-on-suite/embed-lib.php'); echo cp_render_embed($embed->file_path); /* cqpweb-add-on-suite */ ?></td>
 		</tr>
 	</table>
 	
@@ -120,7 +120,7 @@ function do_ui_credits()
 					</li>
 					<li>
 						Other functions (collocations, corpus management etc.) are powered by
-						<a class="link"  href="https://www.mysql.com/">MySQL</a> databases.
+						<a class="link"  href="https://www.mysql.com/">MySQL</a> or <a class="link" href="https://mariadb.org/">MariaDB</a> databases.
 					</li>
 					<li>
 						The web-scripts are written in <a class="link" href="https://www.php.net/">PHP</a>.

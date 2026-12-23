@@ -13,15 +13,15 @@
  	
  	
  	echo print_menurow_heading('Frontend interface');
-+	echo print_menurow_index('cpPersonalize', 'Personalization', '', $what_ui); /* cqpweb-new-ui */
-+	echo print_menurow_index('appearance', 'Appearance', '', $what_ui); /* cqpweb-new-ui */
-+	echo print_menurow_index('cpSite', 'Maintenance mode', '', $what_ui); /* cqpweb-new-ui */
++	echo print_menurow_index('cpPersonalize', 'Personalization', '', $what_ui); /* cqpweb-add-on-suite */
++	echo print_menurow_index('appearance', 'Appearance', '', $what_ui); /* cqpweb-add-on-suite */
++	echo print_menurow_index('cpSite', 'Maintenance mode', '', $what_ui); /* cqpweb-add-on-suite */
  	echo print_menurow_index('systemMessages', 'System messages', '', $what_ui);
-+	echo print_menurow_index('cpNews', 'News page', '', $what_ui); /* cqpweb-new-ui */
++	echo print_menurow_index('cpNews', 'News page', '', $what_ui); /* cqpweb-add-on-suite */
  // 	echo print_menurow_index('skins', 'Skins and colours', '', $what_ui);
  	echo print_menurow_index('mappingTables', 'Mapping tables', '', $what_ui);
  	echo print_menurow_index('manageEmbeds', 'Embedded pages', '', $what_ui);
-+	echo print_menurow_index('cpPages', 'Edit user pages', '', $what_ui); /* cqpweb-new-ui */
++	echo print_menurow_index('cpPages', 'Edit user pages', '', $what_ui); /* cqpweb-add-on-suite */
  	
  	echo print_menurow_heading('Cache control');
  	echo print_menurow_index('queryCacheControl', 'Query cache', '', $what_ui);
@@ -29,7 +29,7 @@
  	echo print_menurow_index('cwbFileMonitor', 'CWB file monitor', '', $what_ui);
  	
  	echo print_menurow_heading('Backend system');
-+	echo print_menurow_index('cpMail', 'E-mail', '', $what_ui); /* cqpweb-new-ui */
++	echo print_menurow_index('cpMail', 'E-mail', '', $what_ui); /* cqpweb-add-on-suite */
  	echo print_menurow_index('systemSettings', 'System settings', '', $what_ui);
  	echo print_menurow_index('manageProcesses', 'Manage SQL processes', '', $what_ui);
  	echo print_menurow_index('tableView', 'View an SQL table', '', $what_ui);
@@ -38,14 +38,14 @@
  	echo print_menurow_index('queryStatistics', 'Query statistics', '', $what_ui);
  	echo print_menurow_index('clearQueryHistory', 'Clear history', '', $what_ui);
 -	echo print_menurow_heading('Exit');
-+	echo print_menurow_heading('Homepage'); /* cqpweb-new-ui: was "Exit" */
++	echo print_menurow_heading('Homepage'); /* cqpweb-add-on-suite: was "Exit" */
  	
  	?>
  
 -	<a id="linkExitHomepage" class="menuItem" href="../" data-tooltip="Go to a list of all corpora on the CQPweb system">
 -		Exit to CQPweb homepage
 +	<a id="linkExitHomepage" class="menuItem" href="../" data-tooltip="Go to the homepage">
-+		<?php require_once('../lib/cqpweb-new-ui/brand-lib.php'); echo escape_html(cp_site_name()); /* cqpweb-new-ui */ ?> homepage
++		<?php require_once('../lib/cqpweb-add-on-suite/brand-lib.php'); echo escape_html(cp_site_name()); /* cqpweb-add-on-suite */ ?> homepage
  	</a>
  </nav>
  
@@ -54,43 +54,43 @@
  	break;
  
 +case 'cpSite':
-+	require_once('../lib/cqpweb-new-ui/site-ui.php');
++	require_once('../lib/cqpweb-add-on-suite/site-ui.php');
 +	cp_site_admin_ui();
 +	break;
 +
 +case 'cpPersonalize':
-+	/* cqpweb-new-ui: site name, logo, icons, texts, query defaults, public documentation (lib/cqpweb-new-ui/personalize-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/personalize-ui.php');
++	/* cqpweb-add-on-suite: site name, logo, icons, texts, query defaults, public documentation (lib/cqpweb-add-on-suite/personalize-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/personalize-ui.php');
 +	cp_personalize_admin_ui();
 +	break;
 +
 +case 'cpMail':
-+	/* cqpweb-new-ui: sending e-mail through an SMTP server, with a step-by-step guide (lib/cqpweb-new-ui/mail-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/mail-ui.php');
++	/* cqpweb-add-on-suite: sending e-mail through an SMTP server, with a step-by-step guide (lib/cqpweb-add-on-suite/mail-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/mail-ui.php');
 +	cp_mail_admin_ui();
 +	break;
 +
 +case 'appearance':
-+	/* cqpweb-new-ui: colours, fonts and day/night mode (lib/cqpweb-new-ui/appearance-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/appearance-ui.php');
++	/* cqpweb-add-on-suite: colours, fonts and day/night mode (lib/cqpweb-add-on-suite/appearance-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/appearance-ui.php');
 +	cp_appearance_admin_ui();
 +	break;
 +case 'cpPages':
-+	/* cqpweb-new-ui: edit the HTML pages in the user pages folder (lib/cqpweb-new-ui/pages-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/pages-ui.php');
++	/* cqpweb-add-on-suite: edit the HTML pages in the user pages folder (lib/cqpweb-add-on-suite/pages-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/pages-ui.php');
 +	cp_pages_admin_ui();
 +	break;
 +
 +case 'cpNews':
-+	/* cqpweb-new-ui: edit the public news page (lib/cqpweb-new-ui/news-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/news-ui.php');
++	/* cqpweb-add-on-suite: edit the public news page (lib/cqpweb-add-on-suite/news-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/news-ui.php');
 +	cp_news_admin_ui();
 +	break;
 +
  case 'systemMessages':
 -	do_adm_ui_systemannouncements();
-+	/* cqpweb-new-ui: system messages can be edited as well as added and deleted (lib/cqpweb-new-ui/sysmsg-ui.php) */
-+	require_once('../lib/cqpweb-new-ui/sysmsg-ui.php');
++	/* cqpweb-add-on-suite: system messages can be edited as well as added and deleted (lib/cqpweb-add-on-suite/sysmsg-ui.php) */
++	require_once('../lib/cqpweb-add-on-suite/sysmsg-ui.php');
 +	cp_sysmsg_admin_ui();
  	break;
  

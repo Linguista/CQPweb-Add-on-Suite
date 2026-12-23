@@ -2199,8 +2199,8 @@ function cqpweb_startup_environment(int $flags = CQPWEB_STARTUP_NO_FLAGS, int $r
 
 
 	/* We can now process the remainder of the flags for sanity checks. */
-	/* cqpweb-new-ui: maintenance mode (superusers only while it is on) */
-	require_once(__DIR__ . '/cqpweb-new-ui/site-lib.php');
+	/* cqpweb-add-on-suite: maintenance mode (superusers only while it is on) */
+	require_once(__DIR__ . '/cqpweb-add-on-suite/site-lib.php');
 	cp_maintenance_gate();
 
 	cqpweb_check_environment_flags($flags);

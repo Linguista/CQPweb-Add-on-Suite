@@ -77,8 +77,8 @@ function print_search_box(?string $form_id = null, ?string $qstring = null, ?str
 	/* GET VARIABLES READY: the query mode. */
 	if (!array_key_exists($qmode, DESCRIBE_QUERY_MODE))
 	{
-		/* cqpweb-new-ui: CQP syntax also when the site's default query type is CQP syntax (Personalization page) */
-		require_once('../lib/cqpweb-new-ui/brand-lib.php');
+		/* cqpweb-add-on-suite: CQP syntax also when the site's default query type is CQP syntax (Personalization page) */
+		require_once('../lib/cqpweb-add-on-suite/brand-lib.php');
 		if ($User->cqp_syntax || 'cqp' === cp_brand()['queryMode'])
 			$qmode = 'cqp';
 		else
@@ -196,8 +196,8 @@ function print_search_box(?string $form_id = null, ?string $qstring = null, ?str
 	/* GET AN ABSOLUTE URL FOR THE CEQL SYNTAX PDF */
 	$ceql_url = url_absolutify('cqpweb-simple-syntax-help.pdf', 'doc'); /*../doc/cqpweb-simple-syntax-help.pdf*/
 
-	/* cqpweb-new-ui: the site's own CQP syntax tutorials, shown when "CQP syntax" is selected */
-	require_once('../lib/cqpweb-new-ui/embed-lib.php');
+	/* cqpweb-add-on-suite: the site's own CQP syntax tutorials, shown when "CQP syntax" is selected */
+	require_once('../lib/cqpweb-add-on-suite/embed-lib.php');
 	$cp_tutorial_callout = cp_tutorial_callout();
 
 	/* ALL DONE: so assemble the HTML from the above variables && return it. */

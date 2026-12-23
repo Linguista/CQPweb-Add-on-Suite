@@ -101,7 +101,7 @@ class BasicVrtInstaller extends CorpusInstallerBase implements CorpusInstaller
 		{
 			foreach($this->s_attributes as $s)
 			{
-				/* cqpweb-new-ui fix: CQPweb called array_first_key(), which PHP does not have, so building a user corpus stopped */
+				/* cqpweb-add-on-suite fix: CQPweb called array_first_key(), which PHP does not have, so building a user corpus stopped */
 				$dts_present = is_string(array_key_first($s['attributes']));
 				$this->declare_xml($s['element'], $s['attributes'], $dts_present);
 			}

@@ -4,8 +4,8 @@
  			<a id="menu:about:account" class="menuItem" href="{$prefix}usr" data-tooltip="Account control and your personal settings">User account</a>
  		END_OF_HTML;
  	
-+	/* cqpweb-new-ui: the site's news page, when it exists and is switched on (Personalization page) */
-+	require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php');
++	/* cqpweb-add-on-suite: the site's news page, when it exists and is switched on (Personalization page) */
++	require_once(__DIR__ . '/cqpweb-add-on-suite/brand-lib.php');
 +	$cp_news = (cp_brand()['newsShow'] && cp_news_available())
 +		? '<a id="menu:about:cpnews" class="menuItem" href="' . $prefix . 'news.php" data-tooltip="What has changed on this site">' . escape_html(cp_news_title()) . '</a>'
 +		: '';
@@ -52,10 +52,10 @@
  SKIP_SKB:
  
 -
-+	/* cqpweb-new-ui: the site's own footer text and the Help, news and Contact links */
-+	require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php');
++	/* cqpweb-add-on-suite: the site's own footer text and the Help, news and Contact links */
++	require_once(__DIR__ . '/cqpweb-add-on-suite/brand-lib.php');
 +	$cp_footer = cp_footer_html();
-+	$cp_credit = cp_footer_credit($v, '2008-2023'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */
++	$cp_credit = cp_footer_credit($v, '2008-2023'); /* cqpweb-add-on-suite: CQPweb linked to its home page, then this package */
  
  	return <<<END_FOOTER_HTML
  	
@@ -81,7 +81,7 @@
  		
 -		<script       src="<?= $url_prefix ?>depend/jquery.js"></script>
 -		<script defer src="<?= $url_prefix ?>always.js"></script>
-+		<?php /* cqpweb-new-ui: version tags (cp_asset_url); CQPweb wrote these two without "jsc/" */ ?>
++		<?php /* cqpweb-add-on-suite: version tags (cp_asset_url); CQPweb wrote these two without "jsc/" */ ?>
 +		<script       src="<?= cp_asset_url($url_prefix, 'jsc/depend/jquery.js') ?>"></script>
 +		<script defer src="<?= cp_asset_url($url_prefix, 'jsc/always.js') ?>"></script>
  		
@@ -100,7 +100,7 @@
  		
  		/* js now done - move on to css. */
 -		print_header_css_embed($this->colour_scheme);
-+		echo print_header_css_embed($this->colour_scheme); /* cqpweb-new-ui: CQPweb called this without echo, so the page got no stylesheet */
++		echo print_header_css_embed($this->colour_scheme); /* cqpweb-add-on-suite: CQPweb called this without echo, so the page got no stylesheet */
  
  		/* Extra CSS files & literals, if supplied, override the colour scheme and system CSS code. */
  		foreach($this->css_extra as $css)
@@ -114,14 +114,14 @@
  			<table class="layout-frame fullwidth">
  				<tr>
 -					<td class="footbox algL" width="33%">CQPweb v<?= CQPWEB_VERSION ?> &#169; 2008-2020</td>
-+					<td class="footbox algL" width="33%"><?php require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php'); echo cp_footer_credit(CQPWEB_VERSION, '2008-2020'); /* cqpweb-new-ui: CQPweb linked to its home page, then this package */ ?></td>
++					<td class="footbox algL" width="33%"><?php require_once(__DIR__ . '/cqpweb-add-on-suite/brand-lib.php'); echo cp_footer_credit(CQPWEB_VERSION, '2008-2020'); /* cqpweb-add-on-suite: CQPweb linked to its home page, then this package */ ?></td>
  					<td class="footbox algC" width="33%"><?= $help_cell ?>	</td>
  					<td class="footbox algR" width="33%"><?= $lognote, "\n"; ?></td>
  				</tr>
  			</table>
  		</footer>
 -		
-+		<?php require_once(__DIR__ . '/cqpweb-new-ui/brand-lib.php'); echo cp_footer_html(); /* cqpweb-new-ui: site footer, Help, news and Contact links */ ?>
++		<?php require_once(__DIR__ . '/cqpweb-add-on-suite/brand-lib.php'); echo cp_footer_html(); /* cqpweb-add-on-suite: site footer, Help, news and Contact links */ ?>
  		<div id="templateForToolTip" class="floatingToolTip">
  			<table class="floatingToolTipFrame">
  				<tr>
@@ -130,7 +130,7 @@
  }
  
 +/**
-+ * cqpweb-new-ui: the address of one of CQPweb's own script or stylesheet files, with "?v=" and the
++ * cqpweb-add-on-suite: the address of one of CQPweb's own script or stylesheet files, with "?v=" and the
 + * file's modification time. A browser treats a new "?v=" as a new file and fetches it, so a copy
 + * cached before an update is never used again. Without the tag, copies of jsc/always.js fetched
 + * in August 2026 (served then with no Cache-Control) were still being run in November 2026, after
@@ -152,7 +152,7 @@
  	global $User;
  	
  	$url_prefix = get_url_prefix();
-+	$cp_system_css = cp_asset_url($url_prefix, 'css/0system.css'); /* cqpweb-new-ui: version tag */
++	$cp_system_css = cp_asset_url($url_prefix, 'css/0system.css'); /* cqpweb-add-on-suite: version tag */
  	
  	/* override the CSS url with accessibility style option if enabled;
  	 * isset() check necessary because in case of error this can be called before $User setup. */
@@ -171,8 +171,8 @@
  		/* for explanation of the following line: see doc on the config variable "colour_scheme_rainbow_override" */
 -		$rainbow = $Config->colour_scheme_rainbow_override ? "\n\t<link rel=\"stylesheet\" type=\"text/css\" href=\"{$url_prefix}css/1rainbow.css\">" : '';
 +		$rainbow = $Config->colour_scheme_rainbow_override ? "\n\t<link rel=\"stylesheet\" type=\"text/css\" href=\"" . cp_asset_url($url_prefix, 'css/1rainbow.css') . "\">" : '';
-+		/* cqpweb-new-ui: palettes, fonts, skin and day/night switch (lib/cqpweb-new-ui/appearance-lib.php) */
-+		require_once(__DIR__ . '/cqpweb-new-ui/appearance-lib.php');
++		/* cqpweb-add-on-suite: palettes, fonts, skin and day/night switch (lib/cqpweb-add-on-suite/appearance-lib.php) */
++		require_once(__DIR__ . '/cqpweb-add-on-suite/appearance-lib.php');
 +		$corpora_pro_head = cp_appearance_head();
  		return <<<END_HTML_CSS
  		
@@ -197,7 +197,7 @@
  	 *   https://github.com/jquery/jquery/issues/3271
  	 * but we can "defer" the rest, starting with "always/tooltip". As follows. */ 
  	
-+	/* cqpweb-new-ui: version tags (cp_asset_url) */
++	/* cqpweb-add-on-suite: version tags (cp_asset_url) */
 +	$cp_jquery  = cp_asset_url($url_prefix, 'jsc/depend/jquery.js');
 +	$cp_always  = cp_asset_url($url_prefix, 'jsc/always.js');
 +	$cp_tooltip = cp_asset_url($url_prefix, 'jsc/tooltip.js');
@@ -221,8 +221,8 @@
 +			$hdr .= "\t<script defer src=\"" . cp_asset_url($url_prefix, "jsc/extra/$js.js") . "\"></script>\n"; /* sopmething of a bodge. But, the UiPageFramer has a much better way. */
  	$hdr .= "\n</head>\n<body>\n";
  	
-+	/* cqpweb-new-ui: top bar with Homepage and Back-to-corpus buttons (lib/cqpweb-new-ui/appearance-lib.php) */
-+	require_once(__DIR__ . '/cqpweb-new-ui/appearance-lib.php');
++	/* cqpweb-add-on-suite: top bar with Homepage and Back-to-corpus buttons (lib/cqpweb-add-on-suite/appearance-lib.php) */
++	require_once(__DIR__ . '/cqpweb-add-on-suite/appearance-lib.php');
 +	$hdr .= cp_navbar();
 +	
  	if (isset($_SERVER['HTTP_USER_AGENT']) && preg_match("/\bTrident\b/", $_SERVER['HTTP_USER_AGENT']))
@@ -232,7 +232,7 @@
  	case RUN_LOCATION_ADM:
  		$execute_path = 'index.php?admF=execute&function=delete_system_message';
  		$after_path = urlencode("index.php?ui=systemMessages");
-+		$edit_path = 'index.php?ui=systemMessages'; /* cqpweb-new-ui: edit links; [x] deletes through site.js, because CQPweb's own delete address can answer 403 Forbidden behind a web application firewall */
++		$edit_path = 'index.php?ui=systemMessages'; /* cqpweb-add-on-suite: edit links; [x] deletes through site.js, because CQPweb's own delete address can answer 403 Forbidden behind a web application firewall */
  		break;
  		
  	case RUN_LOCATION_USR:
@@ -260,7 +260,7 @@
  		</tr>
  		
  		<?php
-+		$cp_first_msg = true; /* cqpweb-new-ui: a gap of about one line between messages */
++		$cp_first_msg = true; /* cqpweb-add-on-suite: a gap of about one line between messages */
  		while ($o = mysqli_fetch_object($result))
  		{
 +			if (!$cp_first_msg)
@@ -288,7 +288,7 @@
  					<?php
  					/* Sanitise, then add br's, then restore whitelisted links ... */
 -					echo unescape_escaped_a_href(str_replace("\n", '<br>', escape_html(stripslashes($o->content)))), "\n";
-+					/* cqpweb-new-ui: links to pages of this site (starting with "/" or this site's address) are not marked as external */
++					/* cqpweb-add-on-suite: links to pages of this site (starting with "/" or this site's address) are not marked as external */
 +					$cp_host = preg_quote(preg_replace('/^www\./i', '', strtolower((string)parse_url('//' . ($_SERVER['HTTP_HOST'] ?? 'localhost'), PHP_URL_HOST))), '~');
 +					echo preg_replace('~<a class="link external" href="((?:/|https?://(?:www\.)?' . $cp_host . '(?=[/":]))[^"]*)"~', '<a class="link" href="$1"',
 +						unescape_escaped_a_href(str_replace("\n", '<br>', escape_html(stripslashes($o->content))))), "\n";

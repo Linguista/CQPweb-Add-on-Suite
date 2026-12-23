@@ -146,8 +146,8 @@ echo print_html_header(strip_tags($Corpus->title . $Config->searchpage_corpus_na
 	if ($Corpus->access_level == PRIVILEGE_TYPE_CORPUS_FULL)
 		echo print_menurow_index('export'    , 'Export corpus'         , '', $what_ui);
 	
-	/* cqpweb-new-ui: Tutorials section */
-	require_once('../lib/cqpweb-new-ui/embed-lib.php');
+	/* cqpweb-add-on-suite: Tutorials section */
+	require_once('../lib/cqpweb-add-on-suite/embed-lib.php');
 	echo cp_tutorial_menu($what_ui);
 	
 	echo print_menurow_heading('Saved query data');
@@ -438,10 +438,10 @@ case 'embed':
 	$helplink = 'hello';
 	break;
 
-/* cqpweb-new-ui: CQP syntax tutorials */
+/* cqpweb-add-on-suite: CQP syntax tutorials */
 case 'cpTutorialEn':
 case 'cpTutorialEs':
-	require_once('../lib/cqpweb-new-ui/embed-lib.php');
+	require_once('../lib/cqpweb-add-on-suite/embed-lib.php');
 	cp_tutorial_page($what_ui);
 	$helplink = 'hello';
 	break;

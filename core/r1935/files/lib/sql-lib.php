@@ -2526,7 +2526,9 @@ class SqlMb4Collation
 		/* OK we're done now with the info available through the DB fields. Now parse the COLLATE string. */
 		$parse_me = $this->collate;
 		/* mysql non-language 0900 collates do not say "unicode"; it's implicit; for ease of parsing, make explicit */
-		$parse_me = preg_replace('/^utf8mb4_0900_/', 'utfmb4_unicode_0900_', $parse_me);
+		/* cqpweb-add-on-suite fix: CQPweb wrote "utfmb4" here, which the loop below took for a language, so every
+		 * MySQL 0900 collation counted as language-specific */
+		$parse_me = preg_replace('/^utf8mb4_0900_/', 'utf8mb4_unicode_0900_', $parse_me);
 		/* likewise the UCA 1400 collates in MariaDB do not say "unicode"; let's make it explicit. */
 		$parse_me = preg_replace('/^uca1400_/', 'unicode_uca1400_general_', $parse_me);
 		/* the other thing fixed above is that names for non-language-specific UCA1400 collates have "general" as implicit.
@@ -2655,6 +2657,13 @@ class SqlMb4Collation
 		}
 		
 		/* we know now that we are dealing with two that both use the UCA. */
+		
+		/* cqpweb-add-on-suite fix: CQPweb chose MariaDB's Croatian collation for new corpora; one that declares no language is better than one that declares one (language-specific UCA collations,
+		 * such as MariaDB's uca1400_croatian_*, keep is_unicode, so the check above does not separate them) */
+		if (empty($a->language) && !empty($b->language))
+			return 1;
+		if (!empty($a->language) && empty($b->language))
+			return -1;
 		
 		/* a more recent Unicode version is better than an older one (or one where the version is implicit, ==> 4.0.0) */
 		if ($a->unicode_version_sort > $b->unicode_version_sort)

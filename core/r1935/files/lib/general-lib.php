@@ -1344,8 +1344,8 @@ function send_cqpweb_email(string $address_to, string $mail_subject, string $mai
 			$extra_headers[] = "Reply-To: {$Config->cqpweb_email_from_address}";
 	}
 
-	/* cqpweb-new-ui: send through the SMTP server set on the admin page "E-mail", when it is switched on */
-	require_once(__DIR__ . '/cqpweb-new-ui/mail-lib.php');
+	/* cqpweb-add-on-suite: send through the SMTP server set on the admin page "E-mail", when it is switched on */
+	require_once(__DIR__ . '/cqpweb-add-on-suite/mail-lib.php');
 	if (cp_mail_smtp_on())
 		return cp_mail_send($address_to, $mail_subject, $mail_content, $extra_headers);
 

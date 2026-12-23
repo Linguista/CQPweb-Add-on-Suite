@@ -595,7 +595,7 @@ class InstallNewCorpusInfo
 		else
 			$prim_val = " NULL ";
 		
-		/* cqpweb-new-ui fix: CQPweb installed a new corpus with no collation; the initial collation follows the defaults for accent-sensitive and case-sensitive, both false, as for a corpus loaded from existing CWB data */
+		/* cqpweb-add-on-suite fix: CQPweb installed a new corpus with no collation; the initial collation follows the defaults for accent-sensitive and case-sensitive, both false, as for a corpus loaded from existing CWB data */
 		$word_collate = get_best_sql_collation(false, false);
 		$this->corpus_info_sql_insert[] = "insert into corpus_info (corpus, primary_annotation, word_collate) values ('{$this->corpus_name}', $prim_val, '$word_collate')";
 	

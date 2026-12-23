@@ -633,7 +633,7 @@ function update_corpus_accent_sensitive(int $corpus_id, bool $newval) : void
 /** No "new value" needed, the collate is updated based on case_sensitive and accent_sensitive. */
 function update_corpus_word_collate(int $corpus_id) : void
 {
-	/* cqpweb-new-ui fix: CQPweb looked the corpus up by name with its number, and updated every corpus (no where clause) */
+	/* cqpweb-add-on-suite fix: CQPweb looked the corpus up by name with its number, and updated every corpus (no where clause) */
 	if (null === ($c_info = get_corpus_info_by_id($corpus_id)))
 		return;
 	$word_collate = get_best_sql_collation((bool)$c_info->case_sensitive, (bool)$c_info->accent_sensitive);

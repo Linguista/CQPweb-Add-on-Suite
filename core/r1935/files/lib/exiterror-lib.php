@@ -536,8 +536,8 @@ function exiterror_toomanydbprocesses(string $process_type) : void
 {
 	global $Config;
 
-	/* cqpweb-new-ui: a waiting page that retries by itself, instead of an error */
-	require_once(__DIR__ . '/cqpweb-new-ui/site-lib.php');
+	/* cqpweb-add-on-suite: a waiting page that retries by itself, instead of an error */
+	require_once(__DIR__ . '/cqpweb-add-on-suite/site-lib.php');
 	cp_queue_page($process_type);
 
 	exiterror(array(

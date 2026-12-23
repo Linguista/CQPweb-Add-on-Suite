@@ -234,7 +234,7 @@ function create_db(DbType $db_type, int $qid, string $cqp_query, string $query_s
 	/* register this script as working to create a DB, after checking there is room for it */
 	if ( !check_sql_max_processes(DbType::HANDLE_FRAG[$db_type->type]) )
 	{
-		/* cqpweb-new-ui: remove the record just made, so that the automatic retry builds the table afresh */
+		/* cqpweb-add-on-suite: remove the record just made, so that the automatic retry builds the table afresh */
 		do_sql_query("delete from saved_dbs where id = $db_id");
 		exiterror_toomanydbprocesses(DbType::HANDLE_FRAG[$db_type->type]);
 	}

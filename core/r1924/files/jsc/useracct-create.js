@@ -101,7 +101,7 @@ function check_password_on_submit(e)
  */
 function check_password_security(username, email, password, check_password)
 {
-	/* cqpweb-new-ui: this function used an undefined variable "pwd" instead of "password", so it
+	/* cqpweb-add-on-suite: this function used an undefined variable "pwd" instead of "password", so it
 	 * stopped with an error and the form was sent whatever the password */
 	if (undefined === password || '' === password || null === password)
 		return "Your password cannot be an empty string!";

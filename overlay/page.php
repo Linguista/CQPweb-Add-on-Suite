@@ -1,1 +1,1 @@
-<?php require('lib/cqpweb-new-ui/page-view.php');
+<?php require('lib/cqpweb-add-on-suite/page-view.php');

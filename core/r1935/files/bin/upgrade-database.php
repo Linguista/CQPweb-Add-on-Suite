@@ -271,7 +271,7 @@ primary key (`worker_pid`)
 function upgrade_3_3_19()
 {
 	/* this upgrade is a flailing attempt to fix the present mess of collate management. */
-	/* cqpweb-new-ui fix: CQPweb sent a stray "<<<END_SQL" and read the collation from a table name that does not exist */
+	/* cqpweb-add-on-suite fix: CQPweb sent a stray "<<<END_SQL" and read the collation from a table name that does not exist */
 	do_sql_query("alter table `corpus_info`
 				add column `word_collate` varchar(64) CHARSET ascii COLLATE ascii_bin default NULL
 			after `case_sensitive`");
@@ -289,6 +289,13 @@ function upgrade_3_3_19()
 			$c = get_sql_object("select case_sensitive, accent_sensitive from corpus_info where id = $c_id");
 			$word_collate = get_best_sql_collation((bool)$c->case_sensitive, (bool)$c->accent_sensitive);
 		}
+		/* cqpweb-add-on-suite fix: MariaDB 10.10+ reports a column's collation by its full name (utf8mb4_uca1400_ai_ci),
+		 * while CQPweb chooses collations by their short name (uca1400_ai_ci); store the short name, as for new corpora */
+		if (sql_has_results("select 1 from information_schema.columns where table_schema = 'information_schema'
+				and table_name = 'COLLATION_CHARACTER_SET_APPLICABILITY' and column_name = 'FULL_COLLATION_NAME'"))
+			if ($short = get_sql_object("select COLLATION_NAME from information_schema.COLLATION_CHARACTER_SET_APPLICABILITY
+					where FULL_COLLATION_NAME = '" . escape_sql($word_collate) . "'"))
+				$word_collate = $short->COLLATION_NAME;
 		/* store that to corpus_info */ 
 		do_sql_query("update `corpus_info` set `word_collate` = '$word_collate' where id = $c_id");
 	}
