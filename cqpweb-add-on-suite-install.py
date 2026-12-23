@@ -59,6 +59,8 @@ OLD_PACKAGE = 'cqpweb-new-ui'
 OLD_DATA = '/usr/local/share/cqpweb/cqpweb-new-ui'
 OLD_BACKUPS = '/var/backups/cqpweb-new-ui'
 SITE_FILES = ('local-hooks.php', 'local-config.php')
+# --uninstall keeps the folders chosen at installation here, in the backup folder, for the next installation
+SAVED_CONFIG = 'local-config.php.saved'
 
 
 def say(tag, text):
@@ -264,14 +266,16 @@ def backup_archives(backup_dir):
     return [path for stamp, path in sorted(found)]
 
 
-def config_data_dir(path):
-    """CP_DATA_DIR as set in a local-config.php written by the installer, or None."""
+def config_settings(path):
+    """The settings (CP_DATA_DIR, CP_FONT_ROOT, ...) in a local-config.php written by the installer, as a dict."""
     if not os.path.isfile(path):
-        return None
+        return {}
     with open(path, encoding='utf-8') as f:
-        m = re.search(r"define\('CP_DATA_DIR',\s*'((?:[^'\\]|\\.)*)'\)", f.read())
-    return m.group(1).replace("\\'", "'").replace('\\\\', '\\') if m else None
-
+        text = f.read()
+    out = {}
+    for k, v in re.findall(r"define\('(CP_[A-Z_]+)',\s*'((?:[^'\\]|\\.)*)'\)", text):
+        out[k] = v.replace("\\'", "'").replace('\\\\', '\\').replace(f'{OLD_PACKAGE}-asset.php', f'{PACKAGE}-asset.php')
+    return out
 
 def remove_empty_dirs(root, top_rel):
     """Removes top_rel and its subfolders when they hold no files; says LEFT when something is left."""
@@ -381,16 +385,29 @@ def install(a):
         os.chmod(target, 0o644)
         os.chown(target, ref.st_uid, ref.st_gid)
 
+    # the folders chosen at an earlier installation (its local-config.php, under either name) stand,
+    # unless an option given now says otherwise
+    cfg = config_settings(os.path.join(root, 'lib', PACKAGE, 'local-config.php')) or \
+        config_settings(os.path.join(root, 'lib', OLD_PACKAGE, 'local-config.php'))
+    saved = os.path.join(a.backup_dir, SAVED_CONFIG)
+    if not cfg and os.path.isfile(saved):
+        cfg = config_settings(saved)
+        if cfg:
+            say('SETTING', f'the folders chosen at the last installation, kept by --uninstall in {saved}')
+    font_dir = a.font_dir or cfg.get('CP_FONT_ROOT')
+    font_url = a.font_url or cfg.get('CP_FONT_URL')
+    pages_dir = a.pages_dir or cfg.get('CP_TUTORIAL_DIR')
+    pages_url = a.pages_url or cfg.get('CP_PAGES_URL')
+    news_file = a.news_file or cfg.get('CP_NEWS_FILE')
+
     # 3b. the former name: the site's own files move, the old package files go, and so do the old backups
     data = a.data_dir
-    old_config = os.path.join(root, 'lib', OLD_PACKAGE, 'local-config.php')
     move_data = False
-    moved_config = False
     if data == DEFAULT_DATA:
-        custom = config_data_dir(old_config)
-        if custom and os.path.realpath(custom) != OLD_DATA:
+        custom = cfg.get('CP_DATA_DIR')
+        if custom and os.path.realpath(custom) not in (OLD_DATA, DEFAULT_DATA):
             data = custom
-            say('DATA', f'{data} (the folder chosen when the package was installed under its former name)')
+            say('DATA', f'{data} (the folder chosen at an earlier installation)')
         elif os.path.isdir(OLD_DATA) and not os.path.exists(DEFAULT_DATA):
             move_data = True
     for n in old_site:
@@ -411,8 +428,6 @@ def install(a):
             os.chown(dst, st.st_uid, st.st_gid)
             os.chmod(dst, st.st_mode & 0o777)
             os.unlink(src)
-        if n == 'local-config.php':
-            moved_config = True
     for rel in old_files:
         say('REMOVE', rel)
         if not dry:
@@ -437,8 +452,13 @@ def install(a):
     # 4. data folder
     web_user = detect_web_user(a.web_user)
     pw = pwd.getpwnam(web_user)
-    fonts = a.font_dir or os.path.join(data, 'fonts')
-    pages = a.pages_dir or os.path.join(data, 'pages')
+    fonts = font_dir or os.path.join(data, 'fonts')
+    pages = pages_dir or os.path.join(data, 'pages')
+    for k, v in (('CP_FONT_ROOT', font_dir), ('CP_FONT_URL', font_url), ('CP_TUTORIAL_DIR', pages_dir),
+                 ('CP_PAGES_URL', pages_url), ('CP_NEWS_FILE', news_file)):
+        if v and v == cfg.get(k) and not getattr(a, {'CP_FONT_ROOT': 'font_dir', 'CP_FONT_URL': 'font_url',
+                'CP_TUTORIAL_DIR': 'pages_dir', 'CP_PAGES_URL': 'pages_url', 'CP_NEWS_FILE': 'news_file'}[k]):
+            say('SETTING', f'{k} {v} (chosen at an earlier installation)')
     for d in (data, os.path.join(data, 'brand'), fonts, os.path.join(fonts, 'google'), pages):
         if os.path.isdir(d):
             # an existing folder keeps its owner and permissions
@@ -479,20 +499,17 @@ def install(a):
     settings = []
     if os.path.realpath(data) != DEFAULT_DATA:
         settings.append(('CP_DATA_DIR', data))
-    if a.font_dir:
+    if font_dir:
         settings.append(('CP_FONT_ROOT', fonts))
-    if a.font_url:
-        settings.append(('CP_FONT_URL', a.font_url))
-    if a.pages_dir:
+    if font_url:
+        settings.append(('CP_FONT_URL', font_url))
+    if pages_dir:
         settings.append(('CP_TUTORIAL_DIR', pages))
-    if a.pages_url:
-        settings.append(('CP_PAGES_URL', a.pages_url))
-    if a.news_file:
-        settings.append(('CP_NEWS_FILE', a.news_file))
-    if moved_config and not (a.font_dir or a.font_url or a.pages_dir or a.pages_url or a.news_file):
-        # the folders chosen under the former name stand: its configuration file was moved as it was
-        say('KEPT', lc)
-    elif settings:
+    if pages_url:
+        settings.append(('CP_PAGES_URL', pages_url))
+    if news_file:
+        settings.append(('CP_NEWS_FILE', news_file))
+    if settings:
         say('CONFIG', lc)
         body = ('<?php\n/* cqpweb-add-on-suite: folders chosen at installation (written by cqpweb-add-on-suite-install.py). */\n'
                 + ''.join(f"define('{k}', {php_quote(v)});\n" for k, v in settings))
@@ -660,8 +677,18 @@ def uninstall(a):
             say('LEFT', f'{os.path.relpath(hooks, root)} (the site\'s own code; never removed)')
         lc = os.path.join(root, 'lib', name, 'local-config.php')
         if os.path.exists(lc):
+            # the folders chosen at installation are kept for the next installation (an upgrade of CQPweb
+            # removes the package and puts it back)
+            saved = os.path.join(a.backup_dir, SAVED_CONFIG)
+            say('SAVE', f'{os.path.relpath(lc, root)} to {saved} (the folders chosen at installation, for the next installation)')
             say('REMOVE', os.path.relpath(lc, root))
             if not dry:
+                os.makedirs(a.backup_dir, mode=0o700, exist_ok=True)
+                with open(lc, encoding='utf-8') as f:
+                    text = f.read()
+                with open(saved, 'w', encoding='utf-8') as f:
+                    f.write(text)
+                os.chmod(saved, 0o600)
                 os.unlink(lc)
         for d in (os.path.join(root, 'lib', name), os.path.join(root, 'css', name)):
             if os.path.isdir(d) and not os.listdir(d):
